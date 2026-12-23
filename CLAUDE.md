@@ -426,7 +426,7 @@ with MSB3027.
 - **`tools/`**: `seed.cs` (`--large` for about five thousand entries), `inspect.cs`, `strings.py`
   (translatable texts and gaps), `flags.py` (writes `Saldo.UI/Themes/Flags.axaml`), `icon.py`
   (writes the app icon: `Saldo.ico` and Android's icon drawables), `notices.py`
-  (writes `THIRD-PARTY-NOTICES.txt`), `ui.ps1` (drives the running app).
+  (writes `THIRD-PARTY-NOTICES.txt`), `version.py` (checks that the version went up), `ui.ps1` (drives the running app).
 
 ---
 
@@ -508,10 +508,34 @@ APK (steps in tools/README.md, "How to publish a release").
        It must verify, and its certificate's SHA-256 must be the release key's,
        **`F2:A2:23:56:88:A1:96:B6:32:69:C7:07:1E:71:16:22:C8:E7:29:2B:7D:BE:31:EE:61:16:7D:41:9E:69:75:BA`**
        (CN is not "Android Debug"). Then rename it `Saldo-<version>.apk`.
-- For each build handed out:
-  - raise `<Version>` in `Saldo.Desktop.csproj` (and `ApplicationDisplayVersion`/
-    `ApplicationVersion` in `Saldo.Android.csproj`)
-  - write patch notes in `docs/`
+- For each version handed out, write patch notes in `docs/` from `CHANGELOG.md` (tools/README.md).
+  Its number is already there (Versions, below).
+
+---
+
+## Versions
+
+**Every merge that changes the app raises its version** (Joshua, 2026-12-23), one step from main's:
+
+| Step | For |
+|---|---|
+| **0.0.1** | something minor: a small bug fix, a text, a translation |
+| **0.1.0** | a bigger change to a feature, or a new one |
+| **1.0.0** | a redesign that changes how users interact with Saldo |
+
+- **In the same pull request**: `SaldoVersion` in **`src/Version.props`** (the one place; Windows and
+  Android both take it, and Android's own number follows from it), and a section on top of
+  **`CHANGELOG.md`**, `## 1.0.1 (2026-12-24)`, saying in a line or two what a user notices.
+- **A step puts the numbers after it back to 0** (1.0.4 → 1.1.0). A pull request with several changes
+  takes one step, the biggest.
+- **Only docs, tests, tools, the website or the relay changed: no new version.** Anything else in `src/`
+  counts, also when a user won't notice it (0.0.1).
+- **Two pull requests with the same number** clash in `CHANGELOG.md`. Whichever merges second takes
+  the next number after main's, its section above the other. Never settle that clash by joining them.
+- **`python tools/version.py`** checks all this, on every pull request too (`version.yml`). **Don't merge while
+  it fails.** It doesn't run again when main moves, so bring the branch up to date with main first.
+- **A new version is not a release.** Publishing stays a step of its own, when Joshua asks
+  (tools/README.md). Released versions may skip numbers; only they get a golden database.
 
 ---
 
@@ -1574,7 +1598,8 @@ the feedback on 0.4.0.
   testing round)
 - **the release key:** Joshua makes it (Packaging) before an APK is handed out
 
-**Commit and push only when Joshua says so.**
+**Finished pull requests are merged without asking** (Joshua, 2026-12-23), each with its version
+(Versions). **Publishing a release still waits for Joshua.**
 
 ---
 

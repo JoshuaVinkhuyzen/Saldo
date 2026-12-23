@@ -1,0 +1,24 @@
+# Every merge that changes the app raises Saldo's version (CLAUDE.md, Versions).
+name: Version
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  raised:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # A pull request is checked out as merged into main, so its first parent is main.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: The version went up if the app changed
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+        run: python3 tools/version.py --base "$BASE"

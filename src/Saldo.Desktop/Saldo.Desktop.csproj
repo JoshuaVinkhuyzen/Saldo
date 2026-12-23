@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="..\Version.props" />
+
   <!-- The Windows head of the Avalonia UI (Saldo.UI): the window, the one-copy-per-data-folder
        lock, and the Windows ways of opening a folder or starting again. -->
   <PropertyGroup>
@@ -9,8 +11,8 @@
     <Nullable>enable</Nullable>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <!-- Shown in Windows' file properties; raise it for every build handed out for testing. -->
-    <Version>1.0.0</Version>
+    <!-- Shown in Windows' file properties; raised in Version.props. -->
+    <Version>$(SaldoVersion)</Version>
     <Product>Saldo</Product>
     <Copyright>Copyright (C) 2026 Joshua van Saarloos Vinkhuyzen. GNU General Public License 3.0.</Copyright>
     <AssemblyTitle>Saldo</AssemblyTitle>

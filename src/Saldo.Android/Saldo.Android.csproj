@@ -1,5 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="..\Version.props" />
+
   <!-- The Android head of the Avalonia UI (Saldo.UI): the activity, the app's own storage for
        the data, and the Android ways of picking files and starting again. -->
   <PropertyGroup>
@@ -12,8 +14,10 @@
     <!-- A placeholder until a store listing decides it; changing it later makes it another app. -->
     <ApplicationId>app.saldo</ApplicationId>
     <ApplicationTitle>Saldo</ApplicationTitle>
-    <ApplicationVersion>7</ApplicationVersion>
-    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>$(SaldoVersion)</ApplicationDisplayVersion>
+    <!-- Android's own number, which must go up with every version: 1.2.3 is 1002003. (1.0.0 was handed
+         out as 7.) -->
+    <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse($(SaldoVersion)).Major), 1000000)), $([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse($(SaldoVersion)).Minor), 1000)), $([System.Version]::Parse($(SaldoVersion)).Build)))))</ApplicationVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <!-- Every assembly compiled ahead of time, not only what the default start-up profile lists
          (0.4.0): on the emulator the first frame came at 2.5 s instead of 4.9 s, and the Ledger
