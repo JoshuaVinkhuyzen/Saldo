@@ -129,10 +129,10 @@ On a build machine the same two values can come from the environment instead:
 The Android build uses the same file: it needs no id of its own, but Saldo offers Google Drive on
 a phone only when the project exists, and the Windows client's id is how a build knows that.
 
-**For the public repository at 1.0.0, Joshua chose (2026-11-23) to commit the Desktop client's
-id and secret**, as many open-source desktop apps do, since they are not secret anyway. Until
-then `GoogleOAuth.props` stays gitignored in this private repository. The other choice, keeping
-it out and building the released exe and APK with it, is no longer the plan.
+**`GoogleOAuth.props` stays gitignored**, and the released installer and APK are built with it on
+Joshua's PC. Joshua had chosen (2026-11-23) to commit the Desktop client at 1.0.0, as many open-source
+desktop apps do, but GitHub's push protection refuses a push that holds a Google client (2026-12-23).
+A build without the file works, without Google Drive.
 
 The downloaded client JSONs live in `Documents\Saldo keys` beside the release key, never in the
 repository folder.
@@ -189,7 +189,7 @@ wherever the domain is. (GitHub Pages would need a public repository or a paid p
 1. In PowerShell, after a `git pull`:
 
    ```powershell
-   cd D:\Programing\Saldo
+   cd D:\Programing\Projects\Saldo
    npx.cmd wrangler login
    npx.cmd wrangler pages project create saldo --production-branch main
    npx.cmd wrangler pages deploy website --project-name saldo --branch main

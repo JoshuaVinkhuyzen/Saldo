@@ -90,7 +90,7 @@ requirements:
   (Joshua, 2026-12-22; [docs/plans.md](docs/plans.md)). **A new package must fit the GPL 3.0** (MIT,
   Apache-2.0 and BSD do): run `python tools/notices.py` after adding or updating one.
   The project **says plainly that it was built with Claude Code**. **The public repository started fresh at 1.0.0, without the development history**,
-  which is in the private `Saldo-history` (Joshua, 2026-12-23). **Never push anything from there here**: it
+  which is in the private `OLD--Saldo-History` (Joshua, 2026-12-23). **Never push anything from there here**: it
   holds private notes. **Everything written here is public**: no private details of anyone, nor
   anything from a real ledger.
 - **Scope discipline is a feature.** There is no pressure to match YNAB or Monarch. Ideas go under
@@ -171,12 +171,12 @@ So a future session does not bring back an earlier idea by mistake:
 
 ## Status — version 1.0.0
 
-**1.0.0 is the first public version** (prepared 2026-12-23): [docs/patch-notes-1.0.0.md](docs/patch-notes-1.0.0.md).
+**1.0.0 is the first public version** (released 2026-12-23): [docs/patch-notes-1.0.0.md](docs/patch-notes-1.0.0.md).
 Code, downloads and bug reports are in one public repository,
 [JoshuaVinkhuyzen/Saldo](https://github.com/JoshuaVinkhuyzen/Saldo): the old Saldo-releases, renamed, so 0.5.0
 and 0.6.0 still find updates through GitHub's redirect. **Never make another repository called
-Saldo-releases**: that would break it. How to publish a version: tools/README.md. **After the release:** the
-golden database of 1.0.0. **Next:** Google Play ([docs/google-play.md](docs/google-play.md)).
+Saldo-releases**: that would break it. How to publish a version: tools/README.md. Its golden
+database is in. **Next:** Google Play ([docs/google-play.md](docs/google-play.md)).
 
 ### Version 0.5.0
 
@@ -224,7 +224,7 @@ updates the old database itself. So every version from here:
 
 - **Migrations stay append-only**, and each one keeps every stored value (or lists itself, with
   a reason, in `InventoryComparison.IntendedChanges`).
-- **The golden databases** (0.1.0 to 0.6.0, and each release's own at its
+- **The golden databases** (0.1.0 to 1.0.0, and each release's own at its
   release) must come through `GoldenDatabaseTests` value for value. **No branch merges while it
   fails.**
 - **No update without a checked backup** (`BackUpBeforeUpdateAsync`), and retries never prune
@@ -275,7 +275,8 @@ out. It answers the feedback on 0.3.0
   in parallel; 357 on the view models, the language files and flags, and the built-in
   categories) (2026-11-21).
 - Branch `main`, public repo
-  [JoshuaVinkhuyzen/Saldo](https://github.com/JoshuaVinkhuyzen/Saldo), at `D:\Programing\Saldo`.
+  [JoshuaVinkhuyzen/Saldo](https://github.com/JoshuaVinkhuyzen/Saldo), at `D:\Programing\Projects\Saldo`
+  (the old `D:\Programing\Saldo` holds the private history: never push from it here).
 - SDK 10.0.403, `dotnet-ef` 10.0.10.
 - `SQLitePCLRaw.lib.e_sqlite3` is **pinned to 3.50.3 on purpose**. Don't let it fall back to the
   2.1.x that EF Core would pull in. (It ships Android builds.)
@@ -496,7 +497,7 @@ APK (steps in tools/README.md, "How to publish a release").
        cleared after:
 
        ```powershell
-       $env:SALDO_KEYSTORE = "$env:USERPROFILE\Documents\Saldo keys\saldo-release.keystore"; $env:SALDO_KEY_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR((Read-Host "Keystore password" -AsSecureString))); dotnet build D:\Programing\Saldo\src\Saldo.Android -c Release -nodeReuse:false "-p:AndroidSdkDirectory=C:\Users\Joshua\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Local\Android\Sdk"; Remove-Item Env:SALDO_KEY_PASSWORD
+       $env:SALDO_KEYSTORE = "$env:USERPROFILE\Documents\Saldo keys\saldo-release.keystore"; $env:SALDO_KEY_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR((Read-Host "Keystore password" -AsSecureString))); dotnet build D:\Programing\Projects\Saldo\src\Saldo.Android -c Release -nodeReuse:false "-p:AndroidSdkDirectory=C:\Users\Joshua\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Local\Android\Sdk"; Remove-Item Env:SALDO_KEY_PASSWORD
        ```
 
        `MSB6006: "java.exe" exited with code 2` at `_Sign` is a wrong password (or alias).
@@ -530,7 +531,7 @@ APK (steps in tools/README.md, "How to publish a release").
   read-only.
 
 **Golden databases** (0.5.0): `src/Saldo.Core.Tests/Golden/` holds one small database per
-released version (0.1.0–0.6.0; 0.5.0 made from `4793e0a`, with its import batches, sync
+released version (0.1.0–1.0.0; 0.5.0 made from `4793e0a`, with its import batches, sync
 state and balance checks), **written by that version's own Core** in a throwaway worktree
 whose default data folder is switched off (`tools/golden/make-golden.ps1`; never a released exe,
 since 0.1.0 always opens `%LOCALAPPDATA%\Saldo`). Made-up data, every kind of row the version
@@ -539,7 +540,7 @@ every table, row and stored value, the `Uid`s, each entry, sums per category and
 settings, and the pages' figures as of 2026-11-21 (pinned in `GoldenFigures`). **No branch
 merges while it fails.** Its README says what each holds and how it was made.
 
-- **A new release gets its fixture at its release**: a `#if V100` block in
+- **A new release gets its fixture at its release**: a `#if V110` block in
   `tools/golden/MakeGolden.cs` for whatever the version brought, `make-golden.ps1`, then the
   version in `GoldenDatabaseTests.Versions` and its figures in `GoldenFigures` (steps in the
   README). Every new migration needs a fixture row that exercises it.
@@ -1480,8 +1481,8 @@ the feedback on 0.4.0.
     production since 2026-12-23** (Joshua published it): anyone with a Google account can sign in, and
     sign-ins no longer end after a week. Steps 1–6
     are done (2026-11-23): the project, the Drive API, the consent screen and the clients exist,
-    and the Desktop client's id and secret are in the gitignored `src/GoogleOAuth.props`, to be
-    committed in the public repository at 1.0.0 (Joshua's choice).
+    and the Desktop client's id and secret are in the gitignored `src/GoogleOAuth.props`, which
+    stays gitignored: GitHub refuses a push that holds a Google client.
 - **Added by Joshua on 2026-11-22: a check for updates.**
   - **On start**, with a connection, Saldo asks GitHub for the latest release; **without one,
     or on any error, it fails silently** (a line in the log).

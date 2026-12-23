@@ -2,7 +2,8 @@
 //
 // This file is compiled against that version's Saldo.Core, checked out at its release commit in a
 // throwaway worktree, by tools/golden/make-golden.ps1, which also says which version it is
-// (V010 to V060; 0.6.0 is built with V050 and V060 both, since it holds all 0.5.0 did). Never run it any other way.
+// (V010 to V100; a version from 0.6.0 on is built with the symbols since V050 too, since it holds all
+// those did). Never run it any other way.
 //
 // It writes only to the file named on its command line. The version's own default data folder is
 // switched off in the worktree before building (AppPaths throws), so nothing here can reach the
@@ -53,7 +54,9 @@ var today = new DateOnly(2026, 11, 13);
 var today = new DateOnly(2026, 11, 18);
 #elif V040
 var today = new DateOnly(2026, 11, 21);
-#elif V060 // before V050, which it is built with too
+#elif V100 // the newest first: each is built with the ones before it, back to V050
+var today = new DateOnly(2026, 12, 23);
+#elif V060
 var today = new DateOnly(2026, 12, 6);
 #elif V050
 var today = new DateOnly(2026, 11, 26);
@@ -228,6 +231,10 @@ await settings.SetAsync(SettingKeys.AmountsTidied, true);
 await fund.SaveSavingsRateAsync(2.25m);
 #endif
 
+#if V100
+await WriteV100Async(); // before 0.5.0's part, so its sync carries these rows too
+#endif
+
 #if V050
 await WriteV050Async();
 #endif
@@ -266,10 +273,40 @@ async Task<Saldo.Core.Entities.Entry> AddAsync(DateOnly date, decimal amount, En
         IsOneTimeBigExpense = oneOff,
     });
 
+#if V100
+// ---- 1.0.0: amounts given in another currency, and balance checks made of savings places -------
+async Task WriteV100Async()
+{
+    // Migration OriginalCurrency: an entry, a valuation and a balance check given in another currency.
+    await entries.AddEntryAsync(new EntryDraft { Date = new DateOnly(2026, 9, 20), Amount = 46m, OriginalAmount = 40m, OriginalCurrency = "GBP", Type = EntryType.Expense, CategoryId = travel.Id, Description = "Museum in London" });
+    await investments.AddValuationAsync(investment.Id, brokerB.Id, new DateOnly(2026, 9, 30), 2610m, "In euros", originalValue: 2400m, originalCurrency: "EUR");
+    var checks = new BalanceCheckService(factory, clock);
+    await checks.SaveAsync([new Saldo.Core.Entities.SavingsPlace { Amount = 18400m, OriginalAmount = 17250m, OriginalCurrency = "EUR" }], new DateOnly(2026, 8, 31));
+
+    // Migration SavingsPlaces: a check made of three places, one of them in another currency.
+    await checks.SaveAsync(
+        [
+            new Saldo.Core.Entities.SavingsPlace { Name = "Bank", Amount = 17500m },
+            new Saldo.Core.Entities.SavingsPlace { Name = "Travel pocket", Amount = 46m, OriginalAmount = 40m, OriginalCurrency = "GBP" },
+            new Saldo.Core.Entities.SavingsPlace { Name = "Cash", Amount = 250m },
+        ],
+        new DateOnly(2026, 10, 31));
+
+    // A vote for OneDrive that was counted.
+    await settings.SetAsync(SettingKeys.OneDriveVoteId, "00000000-0000-4000-8000-000000000100");
+    await settings.SetAsync(SettingKeys.OneDriveVoted, true);
+}
+#endif
+
 #if V050
 // ---- 0.5.0: its settings, balance checks, import batches and sync ------------------------------
 async Task WriteV050Async()
 {
+#if V100
+    const string ExportedBy = "1.0.0";
+#else
+    const string ExportedBy = "0.5.0";
+#endif
     await settings.SetAsync(SettingKeys.ScreenRotation, "Landscape");
     await settings.SetAsync(SettingKeys.BackupDestination, "Device");
     await settings.SetAsync(SettingKeys.CheckForUpdates, false);
@@ -320,7 +357,7 @@ async Task WriteV050Async()
     await otherEntries.AddEntryAsync(new EntryDraft { Date = new DateOnly(2026, 11, 6), Amount = 88.75m, Type = EntryType.Expense, CategoryId = utilities.Id, Description = "Other ledger" });
     await new SettingsService(otherFactory).SetAsync(SettingKeys.SavingsRate, 3.1m);
     var zip = Path.Combine(work, "other-export.zip");
-    await new ImportService(otherFactory, clock).ExportAsync(zip, "0.5.0");
+    await new ImportService(otherFactory, clock).ExportAsync(zip, ExportedBy);
     clock.Later(60);
     var second = await import.ApplyAsync(SaldoExport.Read(await File.ReadAllBytesAsync(zip), "other-export.zip"), new ImportChoices { ApplySettings = true });
     Console.WriteLine($"Imported the export: {second.Entries} entries, {second.Changes} changes.");

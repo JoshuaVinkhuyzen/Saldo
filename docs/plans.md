@@ -474,7 +474,7 @@ afterwards, but never taken back.
   2026-11-16). **Saldo-releases was renamed Saldo** and got
   1.0.0's code, so its downloads, its bug reports and the older versions' check for updates carried on
   (GitHub sends the old name on to the new one: **never make another repository called
-  Saldo-releases**). The development history is in the private `Saldo-history`. (That also settles a GitHub detail: it can
+  Saldo-releases**). The development history is in the private `OLD--Saldo-History`. (That also settles a GitHub detail: it can
   keep commits from before a rewrite reachable by their id, and those never become public.)
 - Joshua's full name on commits is fine; personal e-mail addresses are not. Commits use the
   GitHub noreply address.

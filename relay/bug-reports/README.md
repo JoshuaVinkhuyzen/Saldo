@@ -55,7 +55,7 @@ Settings → Data offers **Ask for OneDrive** beside Google Drive and the user's
    choose it with care. Joshua's is `saldo-ledger-app`.
 
    ```powershell
-   cd D:\Programing\Saldo\relay\bug-reports
+   cd D:\Programing\Projects\Saldo\relay\bug-reports
    npx.cmd wrangler login                     # opens the browser once to sign in to Cloudflare
    npx.cmd wrangler deploy                    # prints the address, https://saldo-bug-reports.<subdomain>.workers.dev
    npx.cmd wrangler secret put GITHUB_TOKEN   # paste the token from step 2 when asked

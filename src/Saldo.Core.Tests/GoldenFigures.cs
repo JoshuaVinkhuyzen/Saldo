@@ -39,6 +39,11 @@ internal sealed record GoldenFigures(decimal RunningTotal, decimal AverageMonth,
         // back to 1,150 on this device, Pay kept at the other device's 3,210) and November's five
         // imported ones (-156.55) take it to 20,995.30.
         "0.5.0" or "0.6.0" => new(20995.30m, 1773.05m, 15957.44m, SameHoldings, Debts030),
+
+        // From the balance check of 17,796.00 on 2026-10-31, less November's five imported entries
+        // (156.55); one more expense than 0.6.0's in the year (46.00), and Broker B valued at 2,610.
+        "1.0.0" => new(17639.45m, 1776.88m, 15991.94m,
+            [SameHoldings[0], ("Investment › Broker B", 2500m, 2610m), SameHoldings[2], SameHoldings[3]], Debts030),
         _ => throw new ArgumentOutOfRangeException(nameof(version), version, "No golden figures for that version."),
     };
 }
