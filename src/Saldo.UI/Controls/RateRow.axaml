@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             x:Class="Saldo.UI.Controls.RateRow"
+             x:DataType="vm:AmountCurrencyViewModel">
+    <StackPanel IsVisible="{Binding IsForeign}" Margin="0,10,0,0">
+        <TextBlock Text="{l:T Exchange rate}" Classes="Caption" Margin="2,0,0,4" />
+        <Grid ColumnDefinitions="Auto,*,Auto">
+            <TextBlock Text="{Binding RateBefore}" VerticalAlignment="Center" Margin="2,0,8,0" />
+            <TextBox Grid.Column="1" Text="{Binding RateText}" Classes.Invalid="{Binding RateInvalid}"
+                     AutomationProperties.Name="Exchange rate" TextInputOptions.ContentType="Number" />
+            <TextBlock Grid.Column="2" Text="{Binding RateAfter}" VerticalAlignment="Center" Margin="8,0,2,0" />
+        </Grid>
+        <TextBlock Text="{Binding RateNote}" Classes="Caption" Margin="2,4,0,0" TextWrapping="Wrap" AutomationProperties.HelpText="RateNote"
+                   IsVisible="{Binding RateNote, Converter={x:Static c:Is.NotNull}}" />
+    </StackPanel>
+</UserControl>

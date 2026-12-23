@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What shows while the app starts: Saldo's light ground, so there is no white flash. -->
+    <style name="SaldoTheme" parent="@style/Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/saldo_ground</item>
+        <item name="android:statusBarColor">@color/saldo_ground</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <color name="saldo_ground">#FBF8F3</color>
+    <!-- The Light theme's accent: the app icon's ground. -->
+    <color name="saldo_accent">#1F6A5C</color>
+</resources>

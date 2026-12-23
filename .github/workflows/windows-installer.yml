@@ -1,0 +1,38 @@
+# Builds the Windows installer as three versions, then installs, updates and
+# uninstalls it on a throwaway Windows. Only when something the installer depends on changes.
+name: Windows installer
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - src/Saldo.Desktop/**
+      - tools/installer/**
+      - dotnet-tools.json
+      - .github/workflows/windows-installer.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  try:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Build the installer as 99.0.0, 99.0.1 and 99.0.2
+        shell: pwsh
+        run: |
+          ./tools/installer/pack-windows.ps1 -Version 99.0.0 -Output "$env:RUNNER_TEMP/old" -NoGoogleDrive -NoPrevious
+          ./tools/installer/pack-windows.ps1 -Version 99.0.1 -Output "$env:RUNNER_TEMP/new" -NoGoogleDrive -NoPrevious
+          ./tools/installer/pack-windows.ps1 -Version 99.0.2 -Output "$env:RUNNER_TEMP/newest" -NoGoogleDrive -NoPrevious
+      - name: Install, update and uninstall
+        shell: pwsh
+        run: ./tools/installer/try-installer.ps1 -OldRelease "$env:RUNNER_TEMP/old" -NewRelease "$env:RUNNER_TEMP/new" -NewestRelease "$env:RUNNER_TEMP/newest" -OldVersion 99.0.0 -NewVersion 99.0.1 -NewestVersion 99.0.2

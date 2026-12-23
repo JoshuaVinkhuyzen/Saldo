@@ -1,0 +1,446 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             xmlns:controls="using:Saldo.UI.Controls"
+             xmlns:views="using:Saldo.UI.Views"
+             x:Class="Saldo.UI.Views.InvestmentView"
+             x:DataType="vm:InvestmentViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.FieldLabel">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+            <Setter Property="Margin" Value="2,0,0,4" />
+        </Style>
+        <!-- The valuations' From and To: side by side on a 360 wide phone too. -->
+        <Style Selector="controls|DateBox.FilterDate">
+            <Setter Property="Width" Value="150" />
+        </Style>
+        <Style Selector="views|ShellView.Narrow controls|DateBox.FilterDate">
+            <Setter Property="Width" Value="134" />
+        </Style>
+        <Style Selector="TextBox.Rate">
+            <Setter Property="Width" Value="64" />
+            <Setter Property="HorizontalContentAlignment" Value="Right" />
+        </Style>
+        <!-- A gain reads in the income colour, a loss in the expense colour; the sign says it too. -->
+        <Style Selector="TextBlock.Gain">
+            <Setter Property="Foreground" Value="{DynamicResource Income}" />
+        </Style>
+        <Style Selector="TextBlock.Gain.Loss">
+            <Setter Property="Foreground" Value="{DynamicResource Expense}" />
+        </Style>
+        <Style Selector="Line.Legend">
+            <Setter Property="StartPoint" Value="0,0" />
+            <Setter Property="EndPoint" Value="22,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Stroke" Value="{DynamicResource Accent}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <DockPanel Classes="Page">
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                <TextBlock Text="{l:T Investments}" Classes="PageTitle" />
+                <TextBlock Classes="Muted PageIntro" Margin="0,3,0,0" TextWrapping="Wrap"
+                           Text="{l:T 'What you paid in against what it is worth. Each broker, fund or pension scheme is a subcategory of Investment or Pension.'}" />
+            </StackPanel>
+
+            <!-- Which portfolio: Investment, Pension, or both together. -->
+            <ItemsControl DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="0,0,0,14" ItemsSource="{Binding Scopes}"
+                          AutomationProperties.Name="Portfolio" controls:Guide.Key="investments.scope">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ScopeOption">
+                        <RadioButton Classes="Pill" GroupName="InvestmentScope" Content="{Binding Label}" IsChecked="{Binding IsSelected}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock DockPanel.Dock="Top" Text="{Binding ErrorMessage}" Classes="ErrorText" Margin="0,0,0,8"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static c:Is.NotNull}}" />
+
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="0,0,0,20">
+                    <!-- The figures. One too long for its card is drawn smaller, never cut off. -->
+                    <controls:CardRow MinItemWidth="180" controls:Guide.Key="investments.figures">
+                        <Border Classes="Card" Padding="20,16">
+                            <StackPanel>
+                                <TextBlock Text="{l:T Paid in}" Classes="Caption" />
+                                <Viewbox Classes="FigureFit" Margin="0,6,0,4">
+                                    <controls:SplitFlapText Classes="BigFigure" Value="{Binding PaidInText}" AutomationProperties.HelpText="PaidInValue" />
+                                </Viewbox>
+                                <TextBlock Text="{Binding PaidInNote}" Classes="Caption" TextWrapping="Wrap" AutomationProperties.HelpText="PaidInNote" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="Card" Padding="20,16">
+                            <StackPanel>
+                                <TextBlock Text="{l:T Worth now}" Classes="Caption" />
+                                <Viewbox Classes="FigureFit" Margin="0,6,0,4">
+                                    <controls:SplitFlapText Classes="BigFigure" Foreground="{DynamicResource Accent}"
+                                                            Value="{Binding WorthText}" AutomationProperties.HelpText="WorthValue" />
+                                </Viewbox>
+                                <TextBlock Text="{Binding WorthNote}" Classes="Caption" TextWrapping="Wrap" AutomationProperties.HelpText="WorthNote" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="Card" Padding="20,16">
+                            <StackPanel>
+                                <TextBlock Text="{l:T Gained}" Classes="Caption" />
+                                <Viewbox Classes="FigureFit" Margin="0,6,0,4">
+                                    <controls:SplitFlapText Classes="BigFigure Gain" Classes.Loss="{Binding GainIsLoss}"
+                                                            Value="{Binding GainText}" AutomationProperties.HelpText="GainValue" />
+                                </Viewbox>
+                                <TextBlock Text="{Binding GainPercentText}" Classes="Caption" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="Card" Padding="20,16">
+                            <StackPanel>
+                                <TextBlock Text="{l:T Growth so far}" Classes="Caption" />
+                                <Viewbox Classes="FigureFit" Margin="0,6,0,4">
+                                    <controls:SplitFlapText Classes="BigFigure" Value="{Binding PastRateText}" AutomationProperties.HelpText="PastRateValue" />
+                                </Viewbox>
+                                <TextBlock Text="{Binding PastRateNote}" Classes="Caption" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </controls:CardRow>
+
+                    <!-- Over time, then three estimated futures. -->
+                    <Border Classes="Card" Padding="22,18" Margin="0,14,0,0" controls:Guide.Key="investments.chart">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Paid in and worth over time}" Classes="CardTitle" />
+                            <TextBlock Classes="Caption" Margin="0,2,0,14" TextWrapping="Wrap"
+                                       Text="{l:T 'Up to today from your valuations; after today, three estimates at the rates you set. Estimates, not promises: real returns arrive unevenly and can be negative.'}" />
+
+                            <!-- The scenario choices, all live. -->
+                            <WrapPanel Margin="0,0,0,12">
+                                <StackPanel Margin="0,0,22,8">
+                                    <TextBlock Text="{l:T Years ahead}" Classes="FieldLabel" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <Slider Width="180" VerticalAlignment="Center"
+                                                Minimum="{Binding MinimumProjectionYears, Mode=OneTime}" Maximum="{Binding MaximumProjectionYears, Mode=OneTime}"
+                                                Value="{Binding ProjectionYears}" IsSnapToTickEnabled="True" TickFrequency="1" SmallChange="1" LargeChange="5"
+                                                AutomationProperties.Name="Years ahead" />
+                                        <TextBlock Text="{Binding ProjectionYearsLabel}" Classes="Figure" FontWeight="SemiBold"
+                                                   Width="66" VerticalAlignment="Center" Margin="10,0,0,0" AutomationProperties.HelpText="ProjectionYears" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,12,8">
+                                    <TextBlock Text="{l:T Conservative %}" Classes="FieldLabel" />
+                                    <TextBox Classes="Rate" Classes.Invalid="{Binding ConservativeInvalid}" Text="{Binding ConservativeRateText}"
+                                             AutomationProperties.Name="Conservative rate" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,12,8">
+                                    <TextBlock Text="{l:T Expected %}" Classes="FieldLabel" />
+                                    <TextBox Classes="Rate" Classes.Invalid="{Binding ExpectedInvalid}" Text="{Binding ExpectedRateText}"
+                                             AutomationProperties.Name="Expected rate" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,12,8">
+                                    <TextBlock Text="{l:T Aggressive %}" Classes="FieldLabel" />
+                                    <TextBox Classes="Rate" Classes.Invalid="{Binding AggressiveInvalid}" Text="{Binding AggressiveRateText}"
+                                             AutomationProperties.Name="Aggressive rate" />
+                                </StackPanel>
+                                <!-- Fills all three rates from this portfolio's own history. -->
+                                <Button Content="{l:T Suggest from my history}" VerticalAlignment="Bottom" Margin="0,0,22,8"
+                                        Command="{Binding SuggestRatesCommand}" IsVisible="{Binding HasPastRate}"
+                                        ToolTip.Tip="{l:T 'Your past growth rate as Expected, and how much a typical year swung around it for Conservative and Aggressive.'}" />
+                                <StackPanel Margin="0,0,0,8">
+                                    <TextBlock Text="{l:T Paying in per month}" Classes="FieldLabel" />
+                                    <TextBox Width="110" Text="{Binding MonthlyText}" PlaceholderText="{Binding AmountHint}"
+                                             Classes.Invalid="{Binding MonthlyInvalid}" ToolTip.Tip="{Binding MonthlyHint}"
+                                             AutomationProperties.Name="Paying in per month" TextInputOptions.ContentType="Number" />
+                                </StackPanel>
+                            </WrapPanel>
+
+                            <TextBlock Text="{Binding MonthlyHint}" Classes="Caption" Margin="0,-4,0,8" TextWrapping="Wrap" AutomationProperties.HelpText="MonthlyHint" />
+                            <TextBlock Text="{Binding SuggestionNote}" Classes="Caption" Margin="0,0,0,8" TextWrapping="Wrap"
+                                       AutomationProperties.HelpText="SuggestionNote" IsVisible="{Binding SuggestionNote, Converter={x:Static c:Is.NotNull}}" />
+                            <TextBlock Text="{Binding ScenarioError}" Classes="ErrorText" Margin="0,0,0,8"
+                                       AutomationProperties.HelpText="ScenarioError" IsVisible="{Binding ScenarioError, Converter={x:Static c:Is.NotNull}}" />
+
+                            <!-- The past and the estimates, or the past alone at full width. -->
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <RadioButton Classes="Pill" GroupName="ChartSpan" Content="{l:T With the estimates}" IsChecked="{Binding ShowForecast}" />
+                                <RadioButton Classes="Pill" GroupName="ChartSpan" Content="{l:T History only}" IsChecked="{Binding HistoryOnly}" />
+                            </StackPanel>
+
+                            <Panel Height="330">
+                                <controls:GrowthChart Data="{Binding Chart}" AutomationProperties.Name="Growth chart" IsVisible="{Binding HasChart}" />
+                                <TextBlock Text="{l:T 'No valuations yet, so there is nothing to draw. Add one below.'}" Classes="Caption"
+                                           Foreground="{DynamicResource InkFaint}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           IsVisible="{Binding !HasChart}" />
+                            </Panel>
+
+                            <!-- Legend: every line named, and where each future ends. -->
+                            <WrapPanel Margin="0,14,0,0">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,24,6">
+                                    <Line Classes="Legend" StrokeThickness="2.5" />
+                                    <TextBlock Text="{l:T Worth}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,24,6">
+                                    <Line Classes="Legend" Stroke="{DynamicResource Saving}" StrokeThickness="2" />
+                                    <TextBlock Text="{l:T Paid in}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </WrapPanel>
+                            <TextBlock Classes="CardTitle" FontSize="14" Margin="0,12,0,8">
+                                <Run Text="{Binding ProjectionHeading}" /><Run Text="{l:T ', it could be worth'}" />
+                            </TextBlock>
+                            <!-- Four side by side; two or one to a row when narrow, a figure drawn smaller rather than cut. -->
+                            <controls:CardRow MinItemWidth="130" Spacing="12">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Line Classes="Legend" StrokeThickness="1.5" StrokeDashArray="4,3" />
+                                        <TextBlock Text="{l:T Conservative}" Classes="Caption" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <Viewbox Classes="FigureFit" Height="28" Margin="0,4,0,0">
+                                        <controls:SplitFlapText Classes="BigFigure" FontSize="20"
+                                                                Value="{Binding ConservativeEnd}" AutomationProperties.HelpText="ConservativeEnd" />
+                                    </Viewbox>
+                                </StackPanel>
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Line Classes="Legend" StrokeThickness="2.5" />
+                                        <TextBlock Text="{l:T Expected}" Classes="Caption" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <Viewbox Classes="FigureFit" Height="28" Margin="0,4,0,0">
+                                        <controls:SplitFlapText Classes="BigFigure" FontSize="20" Foreground="{DynamicResource Accent}"
+                                                                Value="{Binding ExpectedEnd}" AutomationProperties.HelpText="ExpectedEnd" />
+                                    </Viewbox>
+                                </StackPanel>
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Line Classes="Legend" StrokeThickness="1.5" StrokeDashArray="1,3" />
+                                        <TextBlock Text="{l:T Aggressive}" Classes="Caption" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <Viewbox Classes="FigureFit" Height="28" Margin="0,4,0,0">
+                                        <controls:SplitFlapText Classes="BigFigure" FontSize="20"
+                                                                Value="{Binding AggressiveEnd}" AutomationProperties.HelpText="AggressiveEnd" />
+                                    </Viewbox>
+                                </StackPanel>
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Line Classes="Legend" Stroke="{DynamicResource Saving}" StrokeThickness="1.5" StrokeDashArray="4,3" />
+                                        <TextBlock Text="{l:T Paid in by then}" Classes="Caption" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <Viewbox Classes="FigureFit" Height="28" Margin="0,4,0,0">
+                                        <controls:SplitFlapText Classes="BigFigure" FontSize="20" Foreground="{DynamicResource InkMuted}"
+                                                                Value="{Binding PaidInEnd}" AutomationProperties.HelpText="PaidInEnd" />
+                                    </Viewbox>
+                                </StackPanel>
+                            </controls:CardRow>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Holdings: each broker, fund or scheme. -->
+                    <Border Classes="Card" Padding="22,18" Margin="0,14,0,0">
+                        <StackPanel>
+                            <DockPanel>
+                                <WrapPanel Classes="CardActions">
+                                    <Button Content="{l:T Rename or remove}" Classes="Quiet" Margin="0,0,6,0" Command="{Binding ManageHoldingsCommand}"
+                                            ToolTip.Tip="{l:T 'Holdings are subcategories of Investment and Pension: Settings, Categories'}" />
+                                    <Button Content="{l:T + Add holding}" Command="{Binding AddHoldingCommand}" AutomationProperties.Name="Add holding" />
+                                </WrapPanel>
+                                <TextBlock Text="{l:T Holdings}" Classes="CardTitle" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <TextBlock Text="{l:T 'Each broker, fund or scheme on its own: what went in, what its latest valuation says.'}"
+                                       Classes="Caption" Margin="0,2,0,2" TextWrapping="Wrap" />
+                            <!-- The one mistake that silently inflates the gain. -->
+                            <TextBlock Classes="Caption" Margin="0,0,0,12" TextWrapping="Wrap"
+                                       Text="{l:T 'Money already in a holding before your first entry counts as profit unless it is booked as an opening balance. Add valuation offers this for a holding with no payments yet.'}" />
+                            <Grid Classes="WideOnly" ColumnDefinitions="2*,*,*,*,*" Margin="0,0,0,6">
+                                <TextBlock Text="{l:T HOLDING}" Classes="Caption" FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="1" Text="{l:T PAID IN}" Classes="Caption" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                <TextBlock Grid.Column="2" Text="{l:T WORTH}" Classes="Caption" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                <TextBlock Grid.Column="3" Text="{l:T GAINED}" Classes="Caption" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                <TextBlock Grid.Column="4" Text="{l:T LAST VALUED}" Classes="Caption" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                            </Grid>
+                            <Rectangle Height="1" Fill="{DynamicResource LineStrong}" />
+                            <!-- A phone: each holding as a card, worth and gain on the right, what went in under the name. -->
+                            <ItemsControl Classes="NarrowOnly" ItemsSource="{Binding Holdings}" AutomationProperties.Name="Holding cards">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:HoldingRow">
+                                        <Border Classes="RowCard">
+                                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Worth}" Classes="Figure" FontWeight="SemiBold" Margin="10,0,0,0" HorizontalAlignment="Right" />
+                                                <TextBlock Grid.Row="1" Text="{Binding Context}" Classes="Caption" TextTrimming="CharacterEllipsis" />
+                                                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10,1,0,0">
+                                                    <TextBlock Text="{Binding Gain}" Classes="Figure Gain" Classes.Loss="{Binding IsLoss}" FontSize="13" />
+                                                    <TextBlock Text="{Binding GainPercent}" Classes="Caption" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="Caption" TextWrapping="Wrap" Margin="0,3,0,0">
+                                                    <Run Text="{l:T Paid in}" /><Run Text=" " /><Run Text="{Binding PaidIn}" /><Run Text=" · " /><Run Text="{l:T last valued}" /><Run Text=" " /><Run Text="{Binding LastValued}" />
+                                                </TextBlock>
+                                                <TextBlock Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding Note}" Classes="Caption" Foreground="{DynamicResource InkFaint}"
+                                                           TextWrapping="Wrap" Margin="0,1,0,0" IsVisible="{Binding HasNote}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ItemsControl Classes="WideOnly" ItemsSource="{Binding Holdings}" AutomationProperties.Name="Holdings">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:HoldingRow">
+                                        <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,9">
+                                            <Grid ColumnDefinitions="2*,*,*,*,*">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Context}" Classes="Caption" />
+                                                    <TextBlock Text="{Binding Note}" Classes="Caption" Foreground="{DynamicResource InkFaint}"
+                                                               TextWrapping="Wrap" Margin="0,1,10,0" IsVisible="{Binding HasNote}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{Binding PaidIn}" Classes="Figure" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="2" Text="{Binding Worth}" Classes="Figure" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Gain}" Classes="Figure Gain" Classes.Loss="{Binding IsLoss}" HorizontalAlignment="Right" />
+                                                    <TextBlock Text="{Binding GainPercent}" Classes="Caption" HorizontalAlignment="Right" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="4" Text="{Binding LastValued}" Classes="Caption" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{l:T 'No holdings yet. Add one for each broker, fund or pension scheme you have.'}" Classes="Caption" Margin="0,10,0,0"
+                                       IsVisible="{Binding !Holdings.Count}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Valuations: what each holding was worth on a date. -->
+                    <Border Classes="Card" Padding="22,18" Margin="0,14,0,0" controls:Guide.Key="investments.valuations">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <Button Content="{l:T + Add valuation}" Classes="Primary CardAction"
+                                        Command="{Binding AddValuationCommand}" AutomationProperties.Name="+ Add valuation" />
+                                <StackPanel>
+                                    <TextBlock Text="{l:T Valuations}" Classes="CardTitle" />
+                                    <TextBlock Text="{l:T 'What a holding was worth on a date, from a statement. Newest first; double-click one to change it.'}"
+                                               Classes="Caption WideOnly" Margin="0,2,12,0" TextWrapping="Wrap" />
+                                    <TextBlock Text="{l:T 'What a holding was worth on a date, from a statement. Newest first; tap one to change it.'}"
+                                               Classes="Caption NarrowOnly" Margin="0,2,12,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                            <WrapPanel Margin="0,0,0,10">
+                                <StackPanel Margin="0,0,8,6">
+                                    <TextBlock Text="{l:T Holding}" Classes="FieldLabel" />
+                                    <ComboBox Width="250" ItemsSource="{Binding FilterHoldings}" SelectedItem="{Binding FilterHolding}"
+                                              AutomationProperties.Name="Filter holding">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:HoldingFilterOption">
+                                                <TextBlock Text="{Binding Name}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,8,6">
+                                    <TextBlock Text="{l:T From}" Classes="FieldLabel" />
+                                    <controls:DateBox Classes="FilterDate" Date="{Binding FilterFrom}" AllowEmpty="True" AutomationName="Filter from" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,12,6">
+                                    <TextBlock Text="{l:T To}" Classes="FieldLabel" />
+                                    <controls:DateBox Classes="FilterDate" Date="{Binding FilterTo}" AllowEmpty="True" AutomationName="Filter to" />
+                                </StackPanel>
+                                <Button Content="{l:T Clear}" Classes="Quiet" VerticalAlignment="Bottom" Margin="0,0,12,6"
+                                        Command="{Binding ClearValuationFilterCommand}" AutomationProperties.Name="Clear valuation filter"
+                                        IsVisible="{Binding IsValuationFilterSet}" />
+                                <TextBlock Text="{Binding ValuationCountText}" Classes="Caption" VerticalAlignment="Bottom" Margin="0,0,0,12"
+                                           AutomationProperties.HelpText="ValuationCount" />
+                            </WrapPanel>
+                            <Panel>
+                                <!-- A phone: each valuation as a card naming its holding, so two on one date
+                                     are told apart (A-M4). A tap opens it; the page scrolls, not the list. -->
+                                <ItemsControl Classes="NarrowOnly" ItemsSource="{Binding Valuations}" AutomationProperties.Name="Valuation cards">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <VirtualizingStackPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ValuationRow">
+                                            <Border Classes="RowCard" Tapped="ValuationCard_Tapped">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+                                                    <TextBlock Text="{Binding Holding}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="1" Classes="Caption" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+                                                        <Run Text="{Binding DateText}" /><Run Text="  " /><Run Text="{Binding Note}" />
+                                                    </TextBlock>
+                                                    <StackPanel Grid.Column="1" Grid.RowSpan="2" VerticalAlignment="Center" Margin="8,0,0,0">
+                                                        <TextBlock Text="{Binding ValueText}" Classes="Figure" HorizontalAlignment="Right" />
+                                                        <TextBlock Text="{Binding OriginalText}" Classes="Caption" HorizontalAlignment="Right" FontFeatures="+tnum"
+                                                                   IsVisible="{Binding OriginalText, Converter={x:Static c:Is.NotNull}}" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="2" Grid.RowSpan="2" Classes="Icon" Margin="4,0,0,0" ToolTip.Tip="{l:T Delete}" AutomationProperties.Name="Delete valuation"
+                                                            Command="{Binding $parent[UserControl].((vm:InvestmentViewModel)DataContext).DeleteValuationCommand}"
+                                                            CommandParameter="{Binding}"><controls:Icon Data="{x:Static controls:Icons.Delete}" /></Button>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <DataGrid x:Name="ValuationGrid" Classes="WideOnly" ItemsSource="{Binding Valuations}" MaxHeight="360" CanUserSortColumns="True"
+                                          DoubleTapped="ValuationGrid_DoubleTapped" AutomationProperties.Name="Valuation history">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="{l:T DATE}" Binding="{Binding DateText}" SortMemberPath="Date" Width="120" />
+                                        <DataGridTextColumn Header="{l:T HOLDING}" Binding="{Binding Holding}" Width="2*" />
+                                        <DataGridTemplateColumn Header="{l:T VALUE}" SortMemberPath="Value" Width="140">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate x:DataType="vm:ValuationRow">
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding ValueText}" />
+                                                        <TextBlock Text="{Binding OriginalText}" Classes="Caption" FontSize="11" LineHeight="14" FontFeatures="+tnum"
+                                                                   IsVisible="{Binding OriginalText, Converter={x:Static c:Is.NotNull}}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="{l:T NOTE}" Width="3*">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate x:DataType="vm:ValuationRow">
+                                                    <TextBlock Text="{Binding Note}" ToolTip.Tip="{Binding Note}" TextTrimming="CharacterEllipsis"
+                                                               VerticalAlignment="Center" FontSize="13" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Width="76" CanUserSort="False">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate x:DataType="vm:ValuationRow">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                        <Button Classes="Icon" ToolTip.Tip="{l:T Edit}" AutomationProperties.Name="Edit valuation"
+                                                                Command="{Binding $parent[UserControl].((vm:InvestmentViewModel)DataContext).EditValuationCommand}"
+                                                                CommandParameter="{Binding}"><controls:Icon Data="{x:Static controls:Icons.Edit}" /></Button>
+                                                        <Button Classes="Icon" ToolTip.Tip="{l:T Delete}" AutomationProperties.Name="Delete valuation"
+                                                                Command="{Binding $parent[UserControl].((vm:InvestmentViewModel)DataContext).DeleteValuationCommand}"
+                                                                CommandParameter="{Binding}"><controls:Icon Data="{x:Static controls:Icons.Delete}" /></Button>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock Text="{l:T No valuations to show.}" IsVisible="{Binding !HasValuations}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Classes="Caption" IsHitTestVisible="False" Margin="0,30" />
+                            </Panel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- Undo after adding, changing or deleting a valuation: the Ledger's toast. -->
+        <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,28"
+                Background="{DynamicResource Ink}" CornerRadius="{StaticResource ControlRadius}" Padding="16,8,8,8"
+                BoxShadow="{DynamicResource PopupShadow}" AutomationProperties.Name="Undo valuation" IsVisible="{Binding ShowUndo}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding UndoMessage}" Foreground="{DynamicResource Ground}" VerticalAlignment="Center"
+                           MaxWidth="520" TextTrimming="CharacterEllipsis" AutomationProperties.HelpText="UndoMessage" />
+                <Button Content="{l:T Undo}" Margin="14,0,0,0" Padding="12,4" MinHeight="28" Command="{Binding UndoCommand}" AutomationProperties.Name="Undo" ToolTip.Tip="{l:T 'Undo (Ctrl+Z)'}" />
+                <Button Classes="Icon" Margin="4,0,0,0" Foreground="{DynamicResource InkFaint}"
+                        Command="{Binding DismissUndoCommand}" AutomationProperties.Name="Dismiss" ToolTip.Tip="{l:T Dismiss}" ><controls:Icon Data="{x:Static controls:Icons.Close}" Width="12" Height="12" /></Button>
+            </StackPanel>
+        </Border>
+    </Panel>
+</UserControl>

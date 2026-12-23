@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what can't be said in C#: ApplicationAttribute.FullBackupContent is a bool, and this needs a
+     resource. The build adds the rest (MainApplication, MainActivity, SharedFiles, the project file). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:fullBackupContent="@xml/backup_rules" />
+</manifest>

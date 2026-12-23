@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             xmlns:controls="using:Saldo.UI.Controls"
+             x:Class="Saldo.UI.Views.Dialogs.ChangeDatesDialog"
+             x:DataType="vm:ChangeDatesViewModel"
+             Width="420">
+    <!-- The entries picked in the Ledger, all moved to one date. Only the date changes. -->
+    <Border Classes="Card" Padding="22">
+        <StackPanel>
+            <TextBlock Text="{Binding Title}" Classes="PageTitle" FontSize="21" Margin="0,0,0,6" TextWrapping="Wrap" />
+            <TextBlock Classes="Caption" Margin="0,0,0,14" TextWrapping="Wrap"
+                       Text="{l:T 'They all move to the date you choose. Nothing else about them changes, and you can undo it.'}" />
+            <TextBlock Text="{Binding ErrorMessage}" Classes="ErrorText" Margin="0,0,0,10" TextWrapping="Wrap"
+                       AutomationProperties.HelpText="ChangeDatesError"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static c:Is.NotNull}}" />
+
+            <TextBlock Text="{l:T New date}" FontSize="12" Foreground="{DynamicResource InkMuted}" Margin="2,0,0,4" />
+            <controls:DateBox Date="{Binding Date}" HasError="{Binding DateInvalid, Mode=OneWayToSource}" AutomationName="New date" />
+            <TextBlock Text="{Binding CurrentDatesText}" FontSize="12" Foreground="{DynamicResource InkMuted}" Margin="2,4,0,0"
+                       TextWrapping="Wrap" AutomationProperties.HelpText="CurrentDates" />
+
+            <WrapPanel HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="8" ItemsAlignment="End" Margin="0,20,0,0">
+                <Button Content="{l:T Cancel}" Command="{Binding CancelCommand}" IsCancel="True" AutomationProperties.Name="Cancel" />
+                <Button Content="{l:T Change date}" Classes="Primary" Command="{Binding SaveCommand}" IsDefault="True" AutomationProperties.Name="Change date" />
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

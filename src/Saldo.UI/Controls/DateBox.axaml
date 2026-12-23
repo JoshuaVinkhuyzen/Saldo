@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Saldo.UI.Controls"
+             x:Class="Saldo.UI.Controls.DateBox"
+             MinHeight="34">
+    <!-- A date you can type or pick. The same shape as the other fields: a rounded frame, the text,
+         a calendar button, and the calendar in a soft card beneath. -->
+    <Panel>
+        <Border x:Name="Frame" Classes="Field" BorderThickness="1" CornerRadius="{StaticResource ControlRadius}"
+                Background="{DynamicResource Surface}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBox x:Name="Input" Classes="Bare" Margin="10,0,2,0" VerticalAlignment="Center" />
+                <Button x:Name="OpenButton" Grid.Column="1" Classes="Icon" Margin="0,0,3,0"
+                        Focusable="False" AutomationProperties.Name="Open calendar">
+                    <controls:Icon Data="{x:Static controls:Icons.Calendar}" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <Popup x:Name="CalendarPopup" PlacementTarget="{Binding #Frame}" Placement="BottomEdgeAlignedLeft"
+               VerticalOffset="2" IsLightDismissEnabled="True">
+            <controls:MonthCalendar x:Name="Picker" />
+        </Popup>
+
+        <!-- Says why a typed date was not taken, right under the field. It never takes the focus. -->
+        <Popup x:Name="ErrorPopup" PlacementTarget="{Binding #Frame}" Placement="BottomEdgeAlignedLeft" VerticalOffset="2"
+               IsHitTestVisible="False" IsLightDismissEnabled="False">
+            <Border Margin="4,0,4,8" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Danger}"
+                    BorderThickness="1" CornerRadius="7" Padding="9,5" BoxShadow="{DynamicResource PopupShadow}">
+                <TextBlock x:Name="ErrorLabel" Classes="ErrorText" FontSize="12" MaxWidth="280" />
+            </Border>
+        </Popup>
+    </Panel>
+</UserControl>

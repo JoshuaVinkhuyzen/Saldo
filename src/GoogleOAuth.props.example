@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    Copy this file to GoogleOAuth.props (gitignored) and fill in the Desktop client from your own
+    Google Cloud project (docs/google-drive-setup.md, step 4). The Android client needs nothing
+    here: Google recognises the app by its package name and signing key.
+  -->
+  <PropertyGroup>
+    <SaldoGoogleClientId>the client id, ending in .apps.googleusercontent.com</SaldoGoogleClientId>
+    <SaldoGoogleClientSecret>the client secret</SaldoGoogleClientSecret>
+  </PropertyGroup>
+</Project>

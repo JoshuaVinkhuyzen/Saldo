@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             x:Class="Saldo.UI.Views.Dialogs.CloudPassphraseDialog"
+             x:DataType="vm:CloudPassphraseViewModel"
+             Width="520">
+    <!-- The cloud backups' passphrase (0.5.0, a prototype): chosen once, typed once per device. -->
+    <Border Classes="Card" Padding="22">
+        <StackPanel>
+            <TextBlock Text="{Binding Title}" Classes="PageTitle" FontSize="21" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Explanation}" Classes="Muted" TextWrapping="Wrap" Margin="0,10,0,0" />
+
+            <!-- What a lost passphrase costs, every time one is chosen. -->
+            <Border Background="{DynamicResource SurfaceSunken}" CornerRadius="10" Padding="14,12" Margin="0,14,0,0" IsVisible="{Binding IsNew}">
+                <TextBlock Text="{Binding Warning}" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.HelpText="PassphraseWarning" />
+            </Border>
+
+            <TextBlock Text="{l:T Passphrase}" Classes="Caption" Margin="2,16,0,4" />
+            <TextBox x:Name="PassphraseBox" Text="{Binding Passphrase}" PasswordChar="●" Classes="revealPasswordButton"
+                     AutomationProperties.Name="Passphrase" />
+            <StackPanel IsVisible="{Binding IsNew}">
+                <TextBlock Text="{l:T The same again}" Classes="Caption" Margin="2,12,0,4" />
+                <TextBox Text="{Binding Repeat}" PasswordChar="●" Classes="revealPasswordButton" AutomationProperties.Name="The same again" />
+                <TextBlock Classes="Caption" Margin="2,6,0,0" TextWrapping="Wrap">
+                    <TextBlock.Text>
+                        <l:T Key="At least 10 characters. A few words you'll remember make a good one." />
+                    </TextBlock.Text>
+                </TextBlock>
+                <CheckBox IsChecked="{Binding Understood}" Margin="0,12,0,0" AutomationProperties.Name="I understand">
+                    <TextBlock TextWrapping="Wrap" Text="{l:T 'I understand: if I lose this passphrase, nobody can read my backups in the cloud.'}" />
+                </CheckBox>
+            </StackPanel>
+
+            <TextBlock Text="{Binding Problem}" Classes="Caption" Margin="2,10,0,0" TextWrapping="Wrap" AutomationProperties.HelpText="PassphraseProblem"
+                       IsVisible="{Binding ShowsProblem}" />
+            <TextBlock Text="{Binding ErrorMessage}" Classes="ErrorText" Margin="0,12,0,0" TextWrapping="Wrap" AutomationProperties.HelpText="PassphraseError"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static c:Is.NotNull}}" />
+            <TextBlock Text="{Binding BusyText}" Classes="Caption" Margin="0,12,0,0" TextWrapping="Wrap" AutomationProperties.HelpText="PassphraseBusy"
+                       IsVisible="{Binding BusyText, Converter={x:Static c:Is.NotNull}}" />
+
+            <DockPanel Margin="0,22,0,0" LastChildFill="False">
+                <Button DockPanel.Dock="Left" Classes="Quiet" Command="{Binding ForgotCommand}" IsVisible="{Binding CanForget}"
+                        AutomationProperties.Name="I have forgotten it">
+                    <Button.Content>
+                        <l:T Key="I've forgotten it" />
+                    </Button.Content>
+                </Button>
+                <Button DockPanel.Dock="Right" Content="{Binding ConfirmText}" Classes="Primary" Command="{Binding ConfirmCommand}" IsDefault="True"
+                        AutomationProperties.Name="Confirm passphrase" />
+                <Button DockPanel.Dock="Right" Content="{l:T Cancel}" Command="{Binding CancelCommand}" IsCancel="True" Margin="0,0,8,0"
+                        AutomationProperties.Name="Cancel" />
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

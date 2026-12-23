@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             x:Class="Saldo.UI.Views.Dialogs.CloudRestoreDialog"
+             x:DataType="vm:CloudRestoreViewModel"
+             Width="540">
+    <!-- Restore from the cloud (0.5.0): download, decrypt, check, then the usual restore. -->
+    <Border Classes="Card" Padding="22">
+        <StackPanel>
+            <TextBlock Text="{l:T Restore from the cloud}" Classes="PageTitle" FontSize="21" TextWrapping="Wrap" />
+            <TextBlock Classes="Muted" TextWrapping="Wrap" Margin="0,10,0,0"
+                       Text="{l:T 'Choose the backup to go back to. What is in Saldo now is set aside as a backup on this device first, so you can come back to it. Saldo then restarts.'}" />
+            <TextBlock Text="{Binding ErrorMessage}" Classes="ErrorText" Margin="0,12,0,0" TextWrapping="Wrap"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static c:Is.NotNull}}"
+                       AutomationProperties.HelpText="Cloud restore error" />
+            <TextBlock Text="{Binding BusyText}" Classes="Caption" Margin="0,12,0,0" TextWrapping="Wrap" AutomationProperties.HelpText="Cloud restore busy"
+                       IsVisible="{Binding BusyText, Converter={x:Static c:Is.NotNull}}" />
+
+            <ListBox ItemsSource="{Binding Backups}" SelectedItem="{Binding Selected}" Margin="0,14,0,0" MaxHeight="290"
+                     BorderThickness="1" BorderBrush="{DynamicResource Line}" Background="Transparent" Padding="4"
+                     IsVisible="{Binding HasBackups}" AutomationProperties.Name="Cloud backups">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CloudBackupRow">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding When}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding Size}" Classes="Caption" VerticalAlignment="Center" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Classes="Muted" TextWrapping="Wrap" Margin="0,14,0,0" Text="{l:T There are no backups in your cloud folder yet.}"
+                       IsVisible="{Binding ShowsNone}" />
+
+            <!-- A backup made with an earlier passphrase asks for that one. -->
+            <StackPanel IsVisible="{Binding NeedsPassphrase}" Margin="0,14,0,0">
+                <TextBlock Classes="Muted" TextWrapping="Wrap"
+                           Text="{l:T 'This backup was made with another passphrase. Type that one to restore it.'}" />
+                <TextBox Text="{Binding Passphrase}" PasswordChar="●" Classes="revealPasswordButton" Margin="0,8,0,0"
+                         AutomationProperties.Name="Passphrase for this backup" />
+            </StackPanel>
+
+            <DockPanel Margin="0,20,0,0" LastChildFill="False">
+                <Button DockPanel.Dock="Right" Content="{l:T Restore}" Classes="Primary"
+                        Command="{Binding RestoreCommand}" IsDefault="True" AutomationProperties.Name="Restore cloud backup" />
+                <Button DockPanel.Dock="Right" Content="{l:T Cancel}" Command="{Binding CancelCommand}" IsCancel="True"
+                        Margin="0,0,8,0" AutomationProperties.Name="Cancel" />
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

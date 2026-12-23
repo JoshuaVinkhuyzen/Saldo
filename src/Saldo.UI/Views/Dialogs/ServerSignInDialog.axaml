@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             x:Class="Saldo.UI.Views.Dialogs.ServerSignInDialog"
+             x:DataType="vm:ServerSignInViewModel"
+             Width="520">
+    <!-- The user's own server (after 0.6.0): address, user name, password; and, for a home server's own
+         certificate, whether to trust it. -->
+    <Border Classes="Card" Padding="22">
+        <StackPanel>
+            <TextBlock Text="{l:T Connect your own server}" Classes="PageTitle" FontSize="21" TextWrapping="Wrap" />
+            <TextBlock Classes="Muted" TextWrapping="Wrap" Margin="0,10,0,0"
+                       Text="{l:T 'For Nextcloud, ownCloud, a NAS or any other server with WebDAV. Saldo makes a folder called Saldo there and touches nothing else.'}" />
+
+            <TextBlock Text="{l:T Address of the server}" Classes="Caption" Margin="2,16,0,4" />
+            <TextBox x:Name="AddressBox" Text="{Binding Address}" PlaceholderText="https://cloud.example.com" AutomationProperties.Name="Server address" />
+            <TextBlock Classes="Caption" Margin="2,6,0,0" TextWrapping="Wrap">
+                <TextBlock.Text>
+                    <l:T Key="For Nextcloud, the address in your browser is enough. For a NAS, use the WebDAV address from its settings, with the port and the folder." />
+                </TextBlock.Text>
+            </TextBlock>
+            <TextBlock Classes="Caption" Margin="2,6,0,0" TextWrapping="Wrap" FontWeight="SemiBold" IsVisible="{Binding IsUnprotected}" AutomationProperties.HelpText="ServerUnprotected"
+                       Text="{l:T 'Without https, others on your network could see your password. Your data itself is always encrypted.'}" />
+
+            <TextBlock Text="{l:T User name}" Classes="Caption" Margin="2,12,0,4" />
+            <TextBox Text="{Binding UserName}" AutomationProperties.Name="User name" />
+            <TextBlock Text="{l:T Password}" Classes="Caption" Margin="2,12,0,4" />
+            <TextBox x:Name="PasswordBox" Text="{Binding Password}" PasswordChar="●" Classes="revealPasswordButton" AutomationProperties.Name="Password" />
+            <TextBlock Classes="Caption" Margin="2,6,0,0" TextWrapping="Wrap"
+                       Text="{l:T 'An app password made for Saldo is best, if your server offers them. It is kept locked on this device only.'}" />
+
+            <Border Background="{DynamicResource SurfaceSunken}" CornerRadius="10" Padding="14,12" Margin="0,14,0,0" IsVisible="{Binding AsksTrust}">
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.HelpText="ServerCertificate">
+                        <TextBlock.Text>
+                            <l:T Key="This device can't check that this is your server" />
+                        </TextBlock.Text>
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" Margin="0,6,0,0"
+                               Text="{l:T 'Its certificate was not issued by a known authority. That is normal for a server at home, but not for one on the internet. Trust it only if this fingerprint (SHA-256) is the one your server shows:'}" />
+                    <SelectableTextBlock Text="{Binding Certificate}" TextWrapping="Wrap" Margin="0,6,0,10" AutomationProperties.Name="Certificate fingerprint" />
+                    <Button Content="{l:T Trust this server}" Command="{Binding TrustCommand}" AutomationProperties.Name="Trust this server" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding ErrorMessage}" Classes="ErrorText" Margin="0,12,0,0" TextWrapping="Wrap" AutomationProperties.HelpText="ServerError"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static c:Is.NotNull}}" />
+            <TextBlock Text="{l:T Connecting…}" Classes="Caption" Margin="0,12,0,0" IsVisible="{Binding IsBusy}" />
+
+            <DockPanel Margin="0,22,0,0" LastChildFill="False">
+                <Button DockPanel.Dock="Right" Content="{l:T Connect}" Classes="Primary" Command="{Binding ConnectCommand}" IsDefault="True"
+                        AutomationProperties.Name="Connect the server" />
+                <Button DockPanel.Dock="Right" Content="{l:T Cancel}" Command="{Binding CancelCommand}" IsCancel="True" Margin="0,0,8,0"
+                        AutomationProperties.Name="Cancel" />
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

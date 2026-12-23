@@ -1,0 +1,98 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Android head of the Avalonia UI (Saldo.UI): the activity, the app's own storage for
+       the data, and the Android ways of picking files and starting again. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>28</SupportedOSPlatformVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- A placeholder until a store listing decides it; changing it later makes it another app. -->
+    <ApplicationId>app.saldo</ApplicationId>
+    <ApplicationTitle>Saldo</ApplicationTitle>
+    <ApplicationVersion>7</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <!-- Every assembly compiled ahead of time, not only what the default start-up profile lists
+         (0.4.0): on the emulator the first frame came at 2.5 s instead of 4.9 s, and the Ledger
+         was drawn at about 3.5 s instead of 5.8 s. The APK grows from 42 to 69 MB. -->
+    <AndroidEnableProfiledAot Condition="'$(Configuration)' == 'Release'">false</AndroidEnableProfiledAot>
+    <RootNamespace>Saldo.Android</RootNamespace>
+    <AssemblyName>Saldo</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Saldo.UI\Saldo.UI.csproj" />
+  </ItemGroup>
+
+  <!-- Saldo's Google OAuth client, built in (docs/google-drive-setup.md). -->
+  <Import Project="..\GoogleOAuth.targets" />
+
+  <!-- The test folder in place of Google Drive, for the emulator (docs/google-drive-setup.md):
+       -p:SaldoTestCloudFolder=/storage/emulated/0/Android/data/app.saldo/files/TestCloud
+       An app can't be given environment variables, so this one is built in. Never hand such an APK out. -->
+  <ItemGroup Condition="'$(SaldoTestCloudFolder)' != ''">
+    <AndroidEnvironment Include="$(BaseIntermediateOutputPath)saldo-test-environment.txt" />
+  </ItemGroup>
+  <Target Name="SaldoWriteTestEnvironment" BeforeTargets="PrepareForBuild" Condition="'$(SaldoTestCloudFolder)' != ''">
+    <WriteLinesToFile File="$(BaseIntermediateOutputPath)saldo-test-environment.txt" Lines="SALDO_CLOUD_FOLDER=$(SaldoTestCloudFolder)" Overwrite="true" />
+    <Message Importance="high" Text="Saldo: this APK backs up to the test folder $(SaldoTestCloudFolder), not Google Drive. Never hand it out." />
+  </Target>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" Version="12.1.6" />
+    <!-- SQLite for Android: Microsoft.Data.Sqlite's bundle would bring the old 2.1.x build (with a
+         known vulnerability) as a separate package. It is left out here, so the pinned
+         SQLitePCLRaw.lib.e_sqlite3 3.50.3 (Saldo.Core) supplies libe_sqlite3.so from its
+         runtimes/android-* folders, as it does for Windows. -->
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.android" Version="2.1.14" ExcludeAssets="all" PrivateAssets="all" />
+    <!-- Google's sign-in from the phone's accounts (Play services' authorization client, 0.5.0):
+         PlayServicesAuthorizer. -->
+    <PackageReference Include="Xamarin.GooglePlayServices.Auth" Version="122.0.0" />
+    <!-- Play services brings Lifecycle.Process 2.10, which wants the Lifecycle.Runtime 2.10 that
+         Avalonia has moved past (NU1608): the same 2.11 for both. -->
+    <PackageReference Include="Xamarin.AndroidX.Lifecycle.Process" Version="2.11.0.1" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Where tools/README.md says the Android SDK is installed; override on the command line. -->
+    <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == ''">$(LOCALAPPDATA)\Android\Sdk</AndroidSdkDirectory>
+    <JavaSdkDirectory Condition="'$(JavaSdkDirectory)' == '' And Exists('C:\Program Files\Zulu\zulu-21')">C:\Program Files\Zulu\zulu-21</JavaSdkDirectory>
+  </PropertyGroup>
+
+  <!--
+    Saldo's own release key (0.4.0). Android installs an update only over an app signed with the
+    same key, so every APK handed out is signed with it, from the first one on. The key itself is
+    never in the repository: it is named by environment variables, or by Signing.props beside this
+    file (gitignored), and Joshua keeps it (CLAUDE.md, Packaging). Without one, a Release build is
+    signed with the debug key, as before, and says so: fine for the emulator, not for handing out.
+
+      SALDO_KEYSTORE         the keystore file              (or SaldoKeyStore in Signing.props)
+      SALDO_KEY_ALIAS        its key's alias, "saldo" if unset (or SaldoKeyAlias)
+      SALDO_KEY_PASSWORD     its password; read by the build tools from the environment, never
+                             written into a file here      (or SaldoKeyPass: env:NAME or file:PATH)
+  -->
+  <Import Project="Signing.props" Condition="Exists('Signing.props')" />
+  <PropertyGroup>
+    <SaldoKeyStore Condition="'$(SaldoKeyStore)' == ''">$(SALDO_KEYSTORE)</SaldoKeyStore>
+    <SaldoKeyAlias Condition="'$(SaldoKeyAlias)' == ''">$(SALDO_KEY_ALIAS)</SaldoKeyAlias>
+    <SaldoKeyAlias Condition="'$(SaldoKeyAlias)' == ''">saldo</SaldoKeyAlias>
+    <SaldoKeyPass Condition="'$(SaldoKeyPass)' == ''">env:SALDO_KEY_PASSWORD</SaldoKeyPass>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' And '$(SaldoKeyStore)' != ''">
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(SaldoKeyStore)</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>$(SaldoKeyAlias)</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>$(SaldoKeyPass)</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>$(SaldoKeyPass)</AndroidSigningKeyPass>
+  </PropertyGroup>
+  <Target Name="SaldoCheckSigningKey" BeforeTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Error Condition="'$(SaldoKeyStore)' != '' And !Exists('$(SaldoKeyStore)')" Text="The release keystore named by SALDO_KEYSTORE or Signing.props is not there: $(SaldoKeyStore)" />
+    <Message Importance="high" Condition="'$(SaldoKeyStore)' != ''" Text="Saldo: the APK is signed with the release key ($(SaldoKeyAlias))." />
+    <Message Importance="high" Condition="'$(SaldoKeyStore)' == ''" Text="Saldo: the APK is signed with the debug key. Not for handing out: set SALDO_KEYSTORE (CLAUDE.md, Packaging)." />
+  </Target>
+
+</Project>
+

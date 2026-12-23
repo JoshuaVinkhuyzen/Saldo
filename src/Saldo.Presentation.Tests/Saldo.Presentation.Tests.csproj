@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.10" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="xunit" Version="2.5.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Saldo.Core\Saldo.Core.csproj" />
+    <ProjectReference Include="..\Saldo.Presentation\Saldo.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The same real SQLite database in a temp folder, and the same settable clock, as the Core
+         tests use: one copy of that code, compiled into both test projects. -->
+    <Compile Include="..\Saldo.Core.Tests\TestSupport\*.cs" LinkBase="TestSupport\Core" />
+    <!-- The golden databases, for the startup path's update (Saldo.Core.Tests/Golden/README.md). -->
+    <None Include="..\Saldo.Core.Tests\Golden\*.db" LinkBase="Golden" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

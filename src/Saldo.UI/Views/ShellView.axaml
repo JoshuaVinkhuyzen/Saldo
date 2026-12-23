@@ -1,0 +1,335 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:views="using:Saldo.UI.Views"
+             xmlns:controls="using:Saldo.UI.Controls"
+             xmlns:l="using:Saldo.UI.Localization"
+             x:Class="Saldo.UI.Views.ShellView"
+             x:DataType="vm:MainViewModel"
+             Background="{DynamicResource Ground}"
+             FontFamily="{StaticResource UiFont}">
+
+    <!-- Which view draws which page. -->
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:LedgerViewModel">
+            <views:LedgerView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:AnalyticsViewModel">
+            <views:AnalyticsView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:SettingsViewModel">
+            <views:SettingsView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:EmergencyFundViewModel">
+            <views:EmergencyFundView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:InvestmentViewModel">
+            <views:InvestmentView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:DebtViewModel">
+            <views:DebtView />
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <UserControl.Resources>
+        <!-- One destination; its DataContext is a NavItem. The same in the sidebar, the rail and the bottom bar. -->
+        <DataTemplate x:Key="NavButton" x:DataType="vm:NavItem">
+            <Button Classes="Nav" Classes.Selected="{Binding IsSelected}" CommandParameter="{Binding}"
+                    Command="{Binding $parent[views:ShellView].((vm:MainViewModel)DataContext).NavigateCommand}"
+                    AutomationProperties.Name="{Binding PageKey}" ToolTip.Tip="{Binding Label}">
+                <DockPanel Classes="NavInside">
+                    <Border Classes="Bar" DockPanel.Dock="Left" Width="3" CornerRadius="2" Margin="0,1,10,1" />
+                    <controls:Icon Data="{Binding PageKey, Converter={x:Static views:ShellView.PageIcon}}"
+                                   Foreground="{Binding $parent[Button].Foreground}" />
+                    <TextBlock Text="{Binding Label}" Foreground="{Binding $parent[Button].Foreground}"
+                               FontWeight="{Binding $parent[Button].FontWeight}" VerticalAlignment="Center" />
+                </DockPanel>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!--
+        The navigation adapts to the width (ShellView sets Wide, Medium or Narrow on itself):
+        - Wide: the sidebar, a name per destination
+        - Medium: an icon rail, each icon with a small name under it
+        - Narrow (a phone): a bar along the bottom, one page at a time
+        The page on screen is a filled card; pointing at another only washes it faintly.
+    -->
+    <UserControl.Styles>
+        <Style Selector="Button.Nav">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Padding" Value="13,11,16,11" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource NavInk}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}" />
+        </Style>
+        <Style Selector="Button.Nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentWash}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource NavInk}" />
+        </Style>
+        <Style Selector="Button.Nav.Selected">
+            <Setter Property="Background" Value="{DynamicResource Surface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.Nav.Selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Surface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+        </Style>
+        <Style Selector="Button.Nav Border.Bar">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.Nav.Selected Border.Bar">
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
+        </Style>
+        <Style Selector="Button.Nav controls|Icon">
+            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+        </Style>
+
+        <!-- Wide: the sidebar. Set here rather than on the elements, so the other widths can change them. -->
+        <Style Selector="Border#SideNav">
+            <Setter Property="Width" Value="238" />
+        </Style>
+        <Style Selector="DockPanel#SideInside">
+            <Setter Property="Margin" Value="10,20,10,16" />
+        </Style>
+        <Style Selector="Rectangle#SettingsLine">
+            <Setter Property="Margin" Value="12,0,12,8" />
+        </Style>
+        <Style Selector="Border#BottomNav">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- The update notice: bottom right of the page, never wider than a card; a phone's spans the width.
+             Its defaults are set here, not on the element, so the size classes can change them. Not shown
+             until the view model says so (the binding is unset until the DataContext is). -->
+        <Style Selector="Border.UpdateNotice">
+            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="MaxWidth" Value="400" />
+            <Setter Property="Margin" Value="20" />
+            <Setter Property="Padding" Value="18,14" />
+            <Setter Property="BoxShadow" Value="{DynamicResource PopupShadow}" />
+        </Style>
+        <Style Selector="views|ShellView.Narrow Border.UpdateNotice">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="MaxWidth" Value="NaN" />
+            <Setter Property="Margin" Value="12" />
+        </Style>
+        <Style Selector="views|ShellView.Short Border.UpdateNotice">
+            <Setter Property="Margin" Value="10" />
+            <Setter Property="Padding" Value="14,10" />
+        </Style>
+
+        <!-- The sync indicator (0.6.0): a small chip at the foot of the page, while a sync runs or
+             sync needs the user. Hidden until its DataContext is set and it says so. -->
+        <Style Selector="Border.SyncChip">
+            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="0,0,0,16" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="BoxShadow" Value="{DynamicResource PopupShadow}" />
+        </Style>
+        <Style Selector="views|ShellView.Narrow Border.SyncChip">
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+
+        <!-- Medium: the icon rail. -->
+        <!-- Wide enough for the longest one-word name in its bolder selected weight ("Investments",
+             "Beleggingen"): a word too long for its line is broken mid-word (W-L2, 0.4.0). -->
+        <Style Selector="views|ShellView.Medium Border#SideNav">
+            <Setter Property="Width" Value="102" />
+        </Style>
+        <Style Selector="views|ShellView.Medium TextBlock#AppName">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|ShellView.Medium Button.Nav">
+            <Setter Property="Padding" Value="2,9" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="views|ShellView.Medium Button.Nav Border.Bar">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|ShellView.Medium Button.Nav controls|Icon">
+            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="DockPanel.Dock" Value="Top" />
+        </Style>
+        <Style Selector="views|ShellView.Medium Button.Nav TextBlock">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Short (a phone on its side, or a low window; ShellView sets it beside Wide or Medium,
+             never with Narrow): every destination must fit the height, so the badge goes and each
+             destination is one row, its icon beside its name, 44 tall on a touch screen (A-H3). -->
+        <Style Selector="views|ShellView.Short StackPanel#Brand">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|ShellView.Short DockPanel#SideInside">
+            <Setter Property="Margin" Value="8,8,8,8" />
+        </Style>
+        <Style Selector="views|ShellView.Short Border#SideNav">
+            <Setter Property="Width" Value="NaN" />
+        </Style>
+        <Style Selector="views|ShellView.Short Rectangle#SettingsLine">
+            <Setter Property="Margin" Value="12,2,12,4" />
+        </Style>
+        <Style Selector="views|ShellView.Short Border#SideNav Button.Nav">
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="Padding" Value="10,6,14,6" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+        </Style>
+        <Style Selector="views|ShellView.Short Border#SideNav Button.Nav Border.Bar">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|ShellView.Short Border#SideNav Button.Nav controls|Icon">
+            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+            <Setter Property="DockPanel.Dock" Value="Left" />
+        </Style>
+        <Style Selector="views|ShellView.Short Border#SideNav Button.Nav TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextAlignment" Value="Left" />
+            <Setter Property="TextWrapping" Value="NoWrap" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+
+        <!-- Narrow: the bottom bar instead of the side. -->
+        <Style Selector="views|ShellView.Narrow Border#SideNav">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|ShellView.Narrow Border#BottomNav">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <!-- While typing (the phone's keyboard is up; Controls/KeyboardRoom) the page gets its room. -->
+        <Style Selector="views|ShellView.Narrow.Typing Border#BottomNav">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border#BottomNav Button.Nav">
+            <Setter Property="Margin" Value="1,0" />
+            <Setter Property="Padding" Value="2,8,2,6" />
+            <Setter Property="MinHeight" Value="56" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border#BottomNav Button.Nav controls|Icon">
+            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="Margin" Value="0,0,0,3" />
+            <Setter Property="DockPanel.Dock" Value="Top" />
+        </Style>
+        <!-- Five destinations and Settings (since Debt, 0.4.0): on the narrowest phones a name may take two lines rather than be cut short. -->
+        <Style Selector="Border#BottomNav Button.Nav TextBlock">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="MaxLines" Value="2" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="Border#BottomNav Button.Nav Border.Bar">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="*,Auto">
+            <!-- The side: sidebar or icon rail. -->
+            <Border x:Name="SideNav">
+                <DockPanel x:Name="SideInside">
+                    <StackPanel x:Name="Brand" DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,26" HorizontalAlignment="Left">
+                        <Border Width="34" Height="34" CornerRadius="11" Background="{DynamicResource Accent}">
+                            <TextBlock Text="S" Foreground="{DynamicResource OnAccent}" FontSize="17" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock x:Name="AppName" Text="Saldo" FontFamily="{StaticResource DisplayFont}" FontSize="19" FontWeight="Bold"
+                                   VerticalAlignment="Center" Margin="10,0,0,0" />
+                    </StackPanel>
+
+                    <!-- Settings sits at the foot. -->
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <Rectangle x:Name="SettingsLine" Height="1" Fill="{DynamicResource Line}" />
+                        <ContentControl Content="{Binding SettingsNavItem}" ContentTemplate="{StaticResource NavButton}" />
+                    </StackPanel>
+
+                    <!-- Should the height ever be too little even so, the destinations scroll; Settings stays at the foot. -->
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+                        <ItemsControl ItemsSource="{Binding NavItems}" ItemTemplate="{StaticResource NavButton}" />
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- A new page fades in (Controls/PageHost; Controls/Motion turns it off with the system's animations). -->
+            <controls:PageHost x:Name="PageHost" Grid.Column="1" Content="{Binding CurrentViewModel}" />
+
+            <!-- A newer version is out (0.5.0): a small card in the page's corner, over the page and above a phone's bottom bar.
+                 Its DataContext is the UpdatesViewModel, set in StartAsync; until then, or with no update, it is not there. -->
+            <Border x:Name="UpdateNotice" Grid.Column="1" Classes="Card UpdateNotice" x:DataType="vm:UpdatesViewModel"
+                    IsVisible="{Binding IsNoticeVisible}" AutomationProperties.Name="Update available">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding NoticeTitle}" Classes="CardTitle" TextWrapping="Wrap" AutomationProperties.HelpText="UpdateTitle" />
+                    <TextBlock Text="{Binding NoticeDetail}" Classes="Caption" TextWrapping="Wrap" AutomationProperties.HelpText="UpdateDetail" />
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Content="{l:T Restart now}" Classes="Primary" Margin="0,0,8,4" Command="{Binding InstallNowCommand}" IsVisible="{Binding Installs}" />
+                        <Button Content="{l:T Download}" Classes="Primary" Margin="0,0,8,4" Command="{Binding DownloadCommand}" IsVisible="{Binding OnlyPoints}" />
+                        <Button Content="{l:T Later}" Margin="0,0,8,4" Command="{Binding LaterCommand}" />
+                        <Button Content="{l:T Skip this version}" Margin="0,0,0,4" Command="{Binding SkipVersionCommand}" IsVisible="{Binding OnlyPoints}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Sync, outside Settings (0.6.0): "Syncing…" while a sync runs; "Sync is waiting for you"
+                 or "Sync stopped" while it needs the user, a tap away from the answer. Its DataContext
+                 is the CloudSyncViewModel, set in StartAsync. -->
+            <Border x:Name="SyncChip" Grid.Column="1" Classes="Card SyncChip" x:DataType="vm:CloudSyncViewModel"
+                    IsVisible="{Binding ShowsIndicator}">
+                <Button Classes="Quiet" Padding="14,7" MinHeight="0" Command="{Binding OpenIndicatorCommand}"
+                        IsHitTestVisible="{Binding NeedsAttention}" AutomationProperties.Name="Sync status">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon x:Name="SyncIcon" Data="{x:Static controls:Icons.Sync}" Width="15" Height="15" VerticalAlignment="Center"
+                                       Margin="0,0,7,0" Foreground="{DynamicResource Accent}" />
+                        <TextBlock Text="{Binding IndicatorText}" FontSize="13" VerticalAlignment="Center"
+                                   AutomationProperties.HelpText="SyncIndicator" />
+                    </StackPanel>
+                </Button>
+            </Border>
+
+            <!-- A phone: the destinations along the bottom, where a thumb reaches. -->
+            <Border x:Name="BottomNav" Grid.Row="1" Grid.ColumnSpan="2" Background="{DynamicResource Surface}"
+                    BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="4,4,4,6">
+                <!-- Each name as wide as it needs, and what is left shared out (Controls/FairRow). -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <ItemsControl ItemsSource="{Binding NavItems}" ItemTemplate="{StaticResource NavButton}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <controls:FairRow />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                    <ContentControl Grid.Column="1" MinWidth="56" Content="{Binding SettingsNavItem}" ContentTemplate="{StaticResource NavButton}" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- A page's guide, over the page: first visits, and Settings, Help, Getting started. -->
+        <controls:GuideOverlay x:Name="GuideLayer" />
+
+        <!-- Dialogs, over everything. -->
+        <controls:DialogLayer x:Name="DialogHost" />
+    </Panel>
+</UserControl>

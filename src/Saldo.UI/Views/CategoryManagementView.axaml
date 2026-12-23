@@ -1,0 +1,247 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             xmlns:controls="using:Saldo.UI.Controls"
+             xmlns:views="using:Saldo.UI.Views"
+             x:Class="Saldo.UI.Views.CategoryManagementView"
+             x:DataType="vm:CategoryManagementViewModel">
+    <UserControl.Styles>
+        <!-- A colour to pick: a round swatch that grows a ring when pointed at. -->
+        <Style Selector="Button.Swatch">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,4,0" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border CornerRadius="22" BorderThickness="2" BorderBrush="{TemplateBinding BorderBrush}" Background="Transparent">
+                        <Ellipse Width="16" Height="16" Fill="{TemplateBinding Background}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.Swatch:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource Ink}" />
+        </Style>
+        <Style Selector="Button.Swatch:focus-visible">
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        </Style>
+        <!-- A touch screen: a swatch is a 44-point target, its dot a little bigger (A-L4). -->
+        <Style Selector="views|ShellView.Touch Button.Swatch">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="views|ShellView.Touch Button.Swatch /template/ Ellipse">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+        </Style>
+        <!-- A name being edited: room for a long one on a wide window; on a phone narrower, so the
+             row's own buttons stay on the card. -->
+        <Style Selector="TextBox.NameBox">
+            <Setter Property="Width" Value="230" />
+        </Style>
+        <Style Selector="views|ShellView.Narrow TextBox.NameBox">
+            <Setter Property="Width" Value="130" />
+        </Style>
+        <!-- A new name and its button: side by side, the button under the box when there is no room. -->
+        <Style Selector="WrapPanel.AddRow > TextBox">
+            <Setter Property="Margin" Value="0,0,8,6" />
+        </Style>
+        <Style Selector="WrapPanel.AddRow > Button">
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <!-- A phone's usage line, under the name box: past the arrow and the swatch. -->
+        <Style Selector="TextBlock.CategoryUsage">
+            <Setter Property="Margin" Value="60,2,0,4" />
+        </Style>
+        <Style Selector="views|ShellView.Touch TextBlock.CategoryUsage">
+            <Setter Property="Margin" Value="92,2,0,4" />
+        </Style>
+        <Style Selector="Button.RowAction">
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- The Categories tab of Settings. -->
+    <DockPanel Margin="0,0,0,20">
+        <TextBlock DockPanel.Dock="Top" Classes="Muted" TextWrapping="Wrap" Margin="0,0,0,10"
+                   Text="{l:T 'Open a category with its arrow to change its colour or its subcategories. Investment and Pension are built in: give them a subcategory for each broker, fund or pension scheme.'}" />
+
+        <!-- What the last change did, or why it could not be done. One line, always in the same place. -->
+        <Panel DockPanel.Dock="Top" MinHeight="20" Margin="0,0,0,8">
+            <TextBlock Text="{Binding StatusMessage}" Classes="Caption" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"
+                       AutomationProperties.HelpText="CategoryStatus" IsVisible="{Binding StatusMessage, Converter={x:Static c:Is.NotNull}}" />
+            <TextBlock Text="{Binding ErrorMessage}" Classes="ErrorText" AutomationProperties.HelpText="CategoryError"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static c:Is.NotNull}}" />
+        </Panel>
+
+        <Border DockPanel.Dock="Bottom" Classes="Card" Padding="14,10" Margin="0,10,0,0">
+            <WrapPanel Classes="AddRow" Margin="0,0,0,-6">
+                <TextBox x:Name="NewCategoryBox" Width="240" Text="{Binding NewCategoryName}" PlaceholderText="{l:T A new category}" MaxLength="60"
+                         AutomationProperties.Name="New category name" />
+                <Button Content="{l:T Add category}" Classes="Primary" Command="{Binding AddCategoryCommand}" />
+            </WrapPanel>
+        </Border>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <ItemsControl ItemsSource="{Binding Categories}" AutomationProperties.Name="Categories">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CategoryRowViewModel">
+                            <Border Classes="Card" Padding="8,6,12,6" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <!-- Closed: one line. Arrow, colour, name, how much it is used, and the one action that applies. -->
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Left" Classes="Chevron"
+                                                Command="{Binding $parent[UserControl].((vm:CategoryManagementViewModel)DataContext).ToggleExpandedCommand}"
+                                                CommandParameter="{Binding}" ToolTip.Tip="{l:T Colour and subcategories}"
+                                                AutomationProperties.Name="Toggle subcategories">
+                                            <controls:Icon Data="{Binding IsExpanded, Converter={x:Static c:Is.ExpanderIcon}}" Width="12" Height="12" />
+                                        </Button>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <!-- How much it is used: beside the action, or under the name on a phone (A-L4). -->
+                                            <TextBlock Text="{Binding UsageText}" Classes="Caption WideOnly" VerticalAlignment="Center" Margin="10,0,6,0" />
+                                            <Button Content="{l:T Save}" Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsDirty}"
+                                                    Command="{Binding $parent[UserControl].((vm:CategoryManagementViewModel)DataContext).SaveCategoryCommand}"
+                                                    CommandParameter="{Binding}" AutomationProperties.Name="Save category" />
+                                            <!-- In use: it can be put away, and its entries keep it. Not in use: it can go. Never both. -->
+                                            <Button Content="{l:T Archive}" Classes="Quiet RowAction" IsVisible="{Binding CanArchive}"
+                                                    ToolTip.Tip="{l:T 'It has entries, so it can be put away but not deleted. Archived categories can be restored.'}"
+                                                    Command="{Binding $parent[UserControl].((vm:CategoryManagementViewModel)DataContext).ArchiveCategoryCommand}"
+                                                    CommandParameter="{Binding}" AutomationProperties.Name="Archive category" />
+                                            <Button Content="{l:T Delete}" Classes="Quiet RowAction" IsVisible="{Binding CanDelete}"
+                                                    Command="{Binding $parent[UserControl].((vm:CategoryManagementViewModel)DataContext).DeleteCategoryCommand}"
+                                                    CommandParameter="{Binding}" AutomationProperties.Name="Delete category" />
+                                        </StackPanel>
+                                        <!-- The colour: click it to open the row and choose another. -->
+                                        <Button DockPanel.Dock="Left" Classes="Swatch" Margin="2,0,8,0"
+                                                Background="{Binding Color, Converter={x:Static c:ColorBrushConverter.Instance}}"
+                                                Command="{Binding $parent[UserControl].((vm:CategoryManagementViewModel)DataContext).ToggleExpandedCommand}"
+                                                CommandParameter="{Binding}" ToolTip.Tip="{l:T Change the colour}" AutomationProperties.Name="Change colour" />
+                                        <WrapPanel LineSpacing="6">
+                                            <TextBox Classes="NameBox" Text="{Binding Name}" MaxLength="60" KeyDown="CategoryName_KeyDown"
+                                                     AutomationProperties.Name="Category name" />
+                                            <Border Margin="8,0,0,0" Padding="10,4" CornerRadius="10" VerticalAlignment="Center"
+                                                    Background="{DynamicResource AccentWash}" IsVisible="{Binding FixedLabel, Converter={x:Static c:Is.NotNull}}">
+                                                <TextBlock Text="{Binding FixedLabel}" Classes="Caption" Foreground="{DynamicResource Accent}" />
+                                            </Border>
+                                        </WrapPanel>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding UsageText}" Classes="Caption NarrowOnly CategoryUsage" />
+
+                                    <!-- Open: the colour choices, then the subcategories. -->
+                                    <StackPanel Margin="34,10,0,6" IsVisible="{Binding IsExpanded}">
+                                        <TextBlock Text="{l:T Colour}" Classes="Caption" Margin="0,0,0,4" />
+                                        <WrapPanel Margin="0,0,0,12">
+                                            <ItemsControl ItemsSource="{Binding Swatches}" VerticalAlignment="Center">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:ColorSwatch">
+                                                        <Button Classes="Swatch" Background="{Binding Color, Converter={x:Static c:ColorBrushConverter.Instance}}"
+                                                                Command="{Binding $parent[UserControl].((vm:CategoryManagementViewModel)DataContext).SetColorCommand}"
+                                                                CommandParameter="{Binding}" AutomationProperties.Name="Pick colour" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBox Width="94" Margin="8,0,0,0" Text="{Binding Color}" MaxLength="7" KeyDown="ColorBox_KeyDown"
+                                                     ToolTip.Tip="{l:T 'Or a colour of your own, as #rrggbb. Enter applies it.'}"
+                                                     AutomationProperties.Name="Category colour" />
+                                        </WrapPanel>
+                                        <TextBlock Text="{l:T Subcategories}" Classes="Caption" Margin="0,0,0,4" />
+                                        <ItemsControl ItemsSource="{Binding Subcategories}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:SubcategoryRowViewModel">
+                                                    <StackPanel Margin="0,0,0,6">
+                                                    <DockPanel>
+                                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding UsageText}" Classes="Caption WideOnly" VerticalAlignment="Center" Margin="10,0,6,0" />
+                                                            <Button Content="{l:T Save}" Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsDirty}"
+                                                                    Command="{Binding $parent[UserControl].((vm:CategoryManagementViewModel)DataContext).RenameSubcategoryCommand}"
+                                                                    CommandParameter="{Binding}" AutomationProperties.Name="Save subcategory" />
+                                                            <Button Content="{l:T Restore}" Classes="Quiet RowAction" IsVisible="{Binding IsArchived}"
+                                                                    Command="{Binding $parent[UserControl].((vm:CategoryManagementViewModel)DataContext).RestoreSubcategoryCommand}"
+                                                                    CommandParameter="{Binding}" AutomationProperties.Name="Restore subcategory" />
+                                                            <Button Content="{l:T Archive}" Classes="Quiet RowAction" IsVisible="{Binding CanArchive}"
+                                                                    ToolTip.Tip="{l:T 'It has entries, so it can be put away but not deleted.'}"
+                                                                    Command="{Binding $parent[UserControl].((vm:CategoryManagementViewModel)DataContext).ArchiveSubcategoryCommand}"
+                                                                    CommandParameter="{Binding}" AutomationProperties.Name="Archive subcategory" />
+                                                            <Button Content="{l:T Delete}" Classes="Quiet RowAction" IsVisible="{Binding CanDelete}"
+                                                                    Command="{Binding $parent[UserControl].((vm:CategoryManagementViewModel)DataContext).DeleteSubcategoryCommand}"
+                                                                    CommandParameter="{Binding}" AutomationProperties.Name="Delete subcategory" />
+                                                        </StackPanel>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBox Classes="NameBox" Text="{Binding Name}" MaxLength="60" KeyDown="SubcategoryName_KeyDown"
+                                                                     AutomationProperties.Name="Subcategory name" />
+                                                            <TextBlock Text="{l:T archived}" Classes="Caption" Foreground="{DynamicResource InkFaint}"
+                                                                       VerticalAlignment="Center" Margin="10,0,0,0" IsVisible="{Binding IsArchived}" />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                    <TextBlock Text="{Binding UsageText}" Classes="Caption NarrowOnly" Margin="2,2,0,0" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <WrapPanel Classes="AddRow" Margin="0,2,0,0">
+                                            <TextBox Width="230" Text="{Binding NewSubcategoryName}" MaxLength="60" PlaceholderText="{l:T A new subcategory}"
+                                                     KeyDown="NewSubcategoryBox_KeyDown" AutomationProperties.Name="New subcategory name" />
+                                            <Button Content="{l:T Add subcategory}"
+                                                    Command="{Binding $parent[UserControl].((vm:CategoryManagementViewModel)DataContext).AddSubcategoryCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Archived categories: out of the way, and a click from being back. -->
+                <StackPanel Margin="0,6,0,0" IsVisible="{Binding HasArchived}">
+                    <Button Classes="Quiet" HorizontalAlignment="Left" Command="{Binding ToggleArchivedCommand}"
+                            AutomationProperties.Name="Show archived categories">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{Binding ShowArchived, Converter={x:Static c:Is.ExpanderIcon}}" Width="12" Height="12"
+                                           VerticalAlignment="Center" Margin="0,1,8,0" Foreground="{DynamicResource InkMuted}" />
+                            <TextBlock Text="{Binding ArchivedHeading}" Foreground="{DynamicResource InkMuted}" FontSize="13" />
+                        </StackPanel>
+                    </Button>
+                    <ItemsControl ItemsSource="{Binding Archived}" Margin="0,6,0,0" AutomationProperties.Name="Archived categories"
+                                  IsVisible="{Binding ShowArchived}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CategoryRowViewModel">
+                                <Border Classes="Card" Padding="16,8,12,8" Margin="0,0,0,8">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <TextBlock Text="{Binding UsageText}" Classes="Caption" VerticalAlignment="Center" Margin="10,0,6,0" />
+                                            <Button Content="{l:T Restore}" Margin="6,0,0,0"
+                                                    Command="{Binding $parent[UserControl].((vm:CategoryManagementViewModel)DataContext).RestoreCategoryCommand}"
+                                                    CommandParameter="{Binding}" AutomationProperties.Name="Restore category" />
+                                            <Button Content="{l:T Delete}" Classes="Quiet RowAction" IsVisible="{Binding CanDelete}"
+                                                    Command="{Binding $parent[UserControl].((vm:CategoryManagementViewModel)DataContext).DeleteCategoryCommand}"
+                                                    CommandParameter="{Binding}" AutomationProperties.Name="Delete category" />
+                                        </StackPanel>
+                                        <Ellipse DockPanel.Dock="Left" Width="12" Height="12" Margin="0,0,10,0" VerticalAlignment="Center" Opacity="0.6"
+                                                 Fill="{Binding Color, Converter={x:Static c:ColorBrushConverter.Instance}}" />
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="{DynamicResource InkMuted}" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

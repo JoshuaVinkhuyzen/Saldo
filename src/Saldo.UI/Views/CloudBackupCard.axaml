@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             x:Class="Saldo.UI.Views.CloudBackupCard"
+             x:DataType="vm:CloudBackupViewModel">
+    <!-- Settings → Data → Backups → the cloud: sign in to Google Drive
+         (0.5.0) or connect your own server (WebDAV), a passphrase, then a backup a day.
+         A section of the Backups card, beside "On this device", with its own view model
+         (CloudBackupViewModel). Back up now and Restore are the card's, one for both places. -->
+    <StackPanel AutomationProperties.Name="Cloud backup">
+        <TextBlock Text="{Binding Title}" Classes="SectionTitle" TextWrapping="Wrap" />
+        <TextBlock Classes="Caption" Margin="0,2,0,8" TextWrapping="Wrap" Text="{Binding Explanation}" />
+        <TextBlock Text="{Binding StatusText}" Margin="0,0,0,10" TextWrapping="Wrap" AutomationProperties.HelpText="CloudStatus" />
+        <!-- Said quietly: a backup that didn't go up never interrupts with a dialog. -->
+        <TextBlock Text="{Binding IssueText}" Classes="Caption" Margin="0,0,0,10" TextWrapping="Wrap" AutomationProperties.HelpText="CloudIssue"
+                   IsVisible="{Binding IssueText, Converter={x:Static c:Is.NotNull}}" />
+        <TextBlock Text="{Binding BusyText}" Classes="Caption" Margin="0,0,0,10" TextWrapping="Wrap" AutomationProperties.HelpText="CloudBusy"
+                   IsVisible="{Binding BusyText, Converter={x:Static c:Is.NotNull}}" />
+        <WrapPanel>
+            <Button Content="{Binding SignInText}" Classes="Primary" Margin="0,0,8,8" Command="{Binding SignInCommand}"
+                    IsVisible="{Binding OffersSignIn}" AutomationProperties.Name="Sign in to the cloud" />
+            <Button Content="{l:T Use your own server…}" Margin="0,0,8,8" Command="{Binding ConnectServerCommand}"
+                    IsVisible="{Binding OffersServer}" AutomationProperties.Name="Use your own server" />
+            <Button Content="{l:T Ask for OneDrive}" Margin="0,0,8,8" Command="{Binding AskForOneDriveCommand}"
+                    IsVisible="{Binding OffersOneDriveVote}" AutomationProperties.Name="Ask for OneDrive" />
+            <Button Content="{l:T Cancel}" Classes="LinkRow" Command="{Binding CancelSignInCommand}"
+                    IsVisible="{Binding IsSigningIn}" AutomationProperties.Name="Cancel signing in" />
+            <Button Content="{l:T Set up the passphrase…}" Classes="Primary" Margin="0,0,8,8" Command="{Binding SetUpPassphraseCommand}"
+                    IsVisible="{Binding NeedsPassphrase}" AutomationProperties.Name="Set up the passphrase" />
+            <Button Content="{Binding FixIssueText}" Classes="Primary" Margin="0,0,8,8" Command="{Binding FixIssueCommand}"
+                    IsVisible="{Binding IssueNeedsAction}" AutomationProperties.Name="Fix the cloud backup" />
+            <Button Content="{l:T Change passphrase…}" Classes="LinkRow" Command="{Binding ChangePassphraseCommand}"
+                    IsVisible="{Binding IsReady}" AutomationProperties.Name="Change passphrase" />
+            <Button Content="{l:T Sign out}" Classes="LinkRow" Command="{Binding SignOutCommand}"
+                    IsVisible="{Binding IsConnected}" AutomationProperties.Name="Sign out of the cloud" />
+        </WrapPanel>
+        <!-- OneDrive isn't built: what asking for it does, that it was asked, or why it didn't go. -->
+        <TextBlock Text="{Binding OneDriveText}" Classes="Caption" TextWrapping="Wrap" AutomationProperties.HelpText="OneDriveVote"
+                   IsVisible="{Binding ShowsOneDriveVote}" />
+        <TextBlock Text="{Binding DoneText}" Classes="Caption" Foreground="{DynamicResource Accent}" TextWrapping="Wrap" AutomationProperties.HelpText="CloudDone"
+                   IsVisible="{Binding DoneText, Converter={x:Static c:Is.NotNull}}" />
+
+        <!-- Sync between devices (0.5.0): when it last synced, with which devices, Sync now, the
+             first sync's choice, and what was kept aside. Its own view model (CloudSyncViewModel). -->
+        <StackPanel DataContext="{Binding Sync}" x:DataType="vm:CloudSyncViewModel" Margin="0,12,0,0"
+                    IsVisible="{Binding IsReady, FallbackValue=False}" AutomationProperties.Name="Sync between devices">
+            <Border Height="1" Background="{DynamicResource Line}" Margin="0,0,0,12" />
+            <TextBlock Text="{l:T Sync between devices}" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding StatusText}" Margin="0,4,0,0" TextWrapping="Wrap" AutomationProperties.HelpText="SyncStatus" />
+            <TextBlock Text="{Binding DevicesText}" Classes="Caption" Margin="0,2,0,0" TextWrapping="Wrap" AutomationProperties.HelpText="SyncDevices"
+                       IsVisible="{Binding DevicesText, Converter={x:Static c:Is.NotNull}}" />
+            <TextBlock Text="{Binding IssueText}" Classes="Caption" Margin="0,4,0,0" TextWrapping="Wrap" AutomationProperties.HelpText="SyncIssue"
+                       IsVisible="{Binding IssueText, Converter={x:Static c:Is.NotNull}}" />
+
+            <!-- The first sync of a device with data, into a cloud with data: the user chooses. -->
+            <StackPanel IsVisible="{Binding NeedsChoice}" Margin="0,8,0,0">
+                <TextBlock Text="{Binding ChoiceText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding MergeExplanation}" Classes="Caption" TextWrapping="Wrap" Margin="0,6,0,0" />
+                <TextBlock Text="{Binding ReplaceExplanation}" Classes="Caption" TextWrapping="Wrap" Margin="0,4,0,8" />
+                <WrapPanel>
+                    <Button Content="{l:T Merge both}" Classes="Primary" Margin="0,0,8,8" Command="{Binding MergeCommand}"
+                            AutomationProperties.Name="Merge both" />
+                    <Button Margin="0,0,8,8" Command="{Binding ReplaceCommand}" AutomationProperties.Name="Use the cloud's data">
+                        <Button.Content>
+                            <l:T Key="Use the cloud's data…" />
+                        </Button.Content>
+                    </Button>
+                </WrapPanel>
+            </StackPanel>
+
+            <TextBlock Text="{Binding ConflictsText}" Margin="0,6,0,0" TextWrapping="Wrap" AutomationProperties.HelpText="SyncConflicts"
+                       IsVisible="{Binding ConflictsText, Converter={x:Static c:Is.NotNull}}" />
+            <WrapPanel Margin="0,6,0,0">
+                <Button Content="{l:T Sync now}" Classes="LinkRow" Command="{Binding SyncNowCommand}"
+                        ToolTip.Tip="{l:T 'Sync now (Ctrl+S)'}" IsVisible="{Binding !NeedsChoice}" AutomationProperties.Name="Sync now" />
+                <Button Content="{l:T See what was kept aside…}" Classes="LinkRow" Command="{Binding ShowConflictsCommand}"
+                        IsVisible="{Binding HasConflicts}" AutomationProperties.Name="Show sync conflicts" />
+            </WrapPanel>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

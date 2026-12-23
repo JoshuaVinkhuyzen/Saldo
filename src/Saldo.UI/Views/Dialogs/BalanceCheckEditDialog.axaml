@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             xmlns:controls="using:Saldo.UI.Controls"
+             x:Class="Saldo.UI.Views.Dialogs.BalanceCheckEditDialog"
+             x:DataType="vm:BalanceCheckEditViewModel"
+             Width="460">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.FieldLabel">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+            <Setter Property="Margin" Value="2,0,0,4" />
+        </Style>
+        <Style Selector="TextBlock.FieldNote">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+            <Setter Property="Margin" Value="2,4,0,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- "On this date all my money together is € X" (0.5.0). Neither income nor expense: the
+         running total follows it from its day. Once saved, the dialog says what it changed. -->
+    <Border Classes="Card" Padding="22">
+        <StackPanel>
+            <TextBlock Text="{Binding Title}" Classes="PageTitle" FontSize="21" Margin="0,0,0,6" />
+            <TextBlock Text="{Binding ErrorMessage}" Classes="ErrorText" Margin="0,0,0,10" TextWrapping="Wrap"
+                       AutomationProperties.HelpText="BalanceCheckError"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static c:Is.NotNull}}" />
+
+            <!-- The form. -->
+            <StackPanel IsVisible="{Binding IsEditingForm}">
+                <TextBlock Classes="Caption" Margin="0,0,0,14" TextWrapping="Wrap"
+                           Text="{l:T 'What all your money together was on a date: every account, as your bank shows it. The running total follows it from that day on. It is not income or an expense, so it is in no other figure.'}" />
+
+                <TextBlock Text="{l:T On}" Classes="FieldLabel" />
+                <controls:DateBox Date="{Binding Date}" HasError="{Binding DateInvalid, Mode=OneWayToSource}" AutomationName="Date" />
+                <TextBlock Text="{Binding CountedText}" Classes="FieldNote" FontFeatures="+tnum" AutomationProperties.HelpText="BalanceCheckCounted"
+                           IsVisible="{Binding CountedText, Converter={x:Static c:Is.NotNull}}" />
+                <TextBlock Text="{Binding ReplaceText}" Classes="FieldNote" Foreground="{DynamicResource Ink}" AutomationProperties.HelpText="BalanceCheckReplaces"
+                           IsVisible="{Binding ReplaceText, Converter={x:Static c:Is.NotNull}}" />
+
+                <TextBlock Text="{l:T All your money together}" Classes="FieldLabel" Margin="2,12,0,4" IsVisible="{Binding !HasSeveral}" />
+                <TextBlock Text="{l:T Savings places}" Classes="FieldLabel" Margin="2,12,0,4" IsVisible="{Binding HasSeveral}" />
+                <!-- One place without a name is a plain total: just its amount. -->
+                <ItemsControl x:Name="PlacesList" ItemsSource="{Binding Places}" AutomationProperties.Name="Savings places">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SavingsPlaceViewModel">
+                            <StackPanel Margin="0,0,0,12">
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6" IsVisible="{Binding ShowsName}">
+                                    <TextBox Text="{Binding Name}" PlaceholderText="{l:T 'Bank account, pocket, cash…'}" MaxLength="60"
+                                             Classes.Invalid="{Binding NameInvalid}" AutomationProperties.Name="Place" />
+                                    <Button Grid.Column="1" Classes="Icon" Margin="4,0,0,0" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}"
+                                            ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="Remove place">
+                                        <controls:Icon Data="{x:Static controls:Icons.Close}" Width="14" Height="14" />
+                                    </Button>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBox Text="{Binding AmountText}" PlaceholderText="{Binding AmountHint}" Classes="Amount"
+                                             Classes.Invalid="{Binding AmountInvalid}" AutomationProperties.Name="Balance check" TextInputOptions.ContentType="Number" />
+                                    <controls:CurrencyPicker Grid.Column="1" Width="112" Margin="8,0,0,0" IsCompact="True"
+                                                             Symbol="{Binding Currency.CurrencySymbol}" Code="{Binding Currency.CurrencyCode}" IsVisible="{Binding Currency.CanChoose}" />
+                                </Grid>
+                                <TextBlock Text="{Binding AmountPreview}" Classes="FieldNote" FontFeatures="+tnum" AutomationProperties.HelpText="BalanceCheckPreview"
+                                           IsVisible="{Binding AmountPreview, Converter={x:Static c:Is.NotNull}}" />
+                                <controls:RateRow DataContext="{Binding Currency}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Content="{l:T Add another place}" Classes="LinkRow" Command="{Binding AddPlaceCommand}" AutomationProperties.Name="Add another place" />
+                <TextBlock Classes="FieldNote" Text="{l:T 'A bank account, a pocket, cash at home: each with its own currency. Saldo remembers them for next time.'}" />
+
+                <DockPanel Margin="2,14,0,0" IsVisible="{Binding HasSeveral}">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding TotalText}" FontWeight="SemiBold" FontFeatures="+tnum" AutomationProperties.HelpText="BalanceCheckTotal" />
+                    <TextBlock Text="{l:T All your money together}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                </DockPanel>
+                <TextBlock Text="{Binding DifferenceText}" Classes="FieldNote" FontFeatures="+tnum" AutomationProperties.HelpText="BalanceCheckDifference"
+                           IsVisible="{Binding DifferenceText, Converter={x:Static c:Is.NotNull}}" />
+
+                <WrapPanel HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="8" ItemsAlignment="End" Margin="0,20,0,0">
+                    <Button Content="{l:T Cancel}" Command="{Binding CancelCommand}" IsCancel="{Binding IsEditingForm}" AutomationProperties.Name="Cancel" />
+                    <Button Content="{l:T Save}" Classes="Primary" Command="{Binding SaveCommand}" IsDefault="{Binding IsEditingForm}" AutomationProperties.Name="Save" />
+                </WrapPanel>
+            </StackPanel>
+
+            <!-- Saved: what the check changed, with Undo. -->
+            <StackPanel IsVisible="{Binding IsSaved}">
+                <TextBlock Text="{Binding ResultText}" FontWeight="SemiBold" TextWrapping="Wrap" FontFeatures="+tnum"
+                           AutomationProperties.HelpText="BalanceCheckResult" />
+                <TextBlock Text="{Binding ResultHint}" Classes="Caption" TextWrapping="Wrap" Margin="0,8,0,0"
+                           AutomationProperties.HelpText="BalanceCheckHint" />
+                <DockPanel Margin="0,20,0,0">
+                    <Button DockPanel.Dock="Left" Content="{l:T Undo}" Classes="Quiet" Command="{Binding UndoCommand}"
+                            AutomationProperties.Name="Undo balance check" />
+                    <Button Content="{l:T Done}" Classes="Primary" HorizontalAlignment="Right" Command="{Binding DoneCommand}"
+                            IsDefault="{Binding IsSaved}" IsCancel="{Binding IsSaved}" AutomationProperties.Name="Done" />
+                </DockPanel>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,49 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Light: the "Soft Cards" look — warm cream ground, white cards, green accent.
+
+        One of three colour sets (Light, Dark, Midnight) with exactly the same keys. App.axaml files each one
+        under its theme variant, and everything refers to these keys with DynamicResource, so a
+        change of theme (Services/ThemeService) reaches every open view at once.
+    -->
+
+    <SolidColorBrush x:Key="Ground" Color="#FBF8F3" />
+    <SolidColorBrush x:Key="Surface" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SurfaceSunken" Color="#F4EFE8" />
+    <SolidColorBrush x:Key="Ink" Color="#2A2622" />
+    <SolidColorBrush x:Key="InkMuted" Color="#7A716A" />
+    <SolidColorBrush x:Key="InkFaint" Color="#9A9089" />
+    <SolidColorBrush x:Key="Line" Color="#EFE9E1" />
+    <SolidColorBrush x:Key="LineStrong" Color="#E0D7CA" />
+    <!-- The sidebar's quiet labels -->
+    <SolidColorBrush x:Key="NavInk" Color="#5E564F" />
+
+    <!-- Brand accent: chrome only, never a data colour. OnAccent is text drawn on it. -->
+    <SolidColorBrush x:Key="Accent" Color="#1F6A5C" />
+    <SolidColorBrush x:Key="AccentHover" Color="#19564A" />
+    <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="AccentWash" Color="#EAF2F0" />
+    <!-- A just-saved or restored entry glows in this, then fades to the row's own background -->
+    <SolidColorBrush x:Key="AccentGlow" Color="#CFE6DF" />
+
+    <!-- Data colours, validated for contrast and colour-vision separation: do not change by eye. -->
+    <SolidColorBrush x:Key="Income" Color="#00806B" />
+    <SolidColorBrush x:Key="Expense" Color="#D2600F" />
+    <!-- Money put aside (Investment, Pension) where it sits beside spending: a neutral. -->
+    <SolidColorBrush x:Key="Saving" Color="#B8AFA6" />
+    <SolidColorBrush x:Key="Danger" Color="#B3261E" />
+
+    <!-- Around every card: invisible where a shadow lifts the card, a hairline where it cannot. -->
+    <SolidColorBrush x:Key="CardBorder" Color="Transparent" />
+
+    <!-- Scroll bar thumbs -->
+    <SolidColorBrush x:Key="ScrollThumb" Color="#D3C9BC" />
+    <SolidColorBrush x:Key="ScrollThumbHover" Color="#B3A799" />
+    <!-- Behind a dialog shown over the page: dims what it covers, so the dialog is what reads. -->
+    <SolidColorBrush x:Key="Scrim" Color="#662A2622" />
+
+    <BoxShadows x:Key="CardShadow">0 1 10 0 #122A2622</BoxShadows>
+    <BoxShadows x:Key="PopupShadow">0 3 18 0 #292A2622</BoxShadows>
+</ResourceDictionary>

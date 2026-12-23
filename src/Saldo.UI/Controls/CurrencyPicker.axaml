@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:controls="using:Saldo.UI.Controls"
+             x:Class="Saldo.UI.Controls.CurrencyPicker">
+    <!-- A drop-down you can search: the field shows the chosen currency; opening it gives a search
+         box over the list. "euro", "rupia", "Indonesia" or "IDR" all find what they should. -->
+    <Panel>
+        <Button x:Name="Field" Classes="FieldButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                AutomationProperties.Name="Currency">
+            <DockPanel>
+                <controls:Icon DockPanel.Dock="Right" Data="{x:Static controls:Icons.ChevronDown}" Width="14" Height="14" Margin="8,0,8,0"
+                               Foreground="{DynamicResource InkMuted}" VerticalAlignment="Center" />
+                <TextBlock x:Name="FieldSymbol" FontWeight="SemiBold" MinWidth="26" VerticalAlignment="Center" />
+                <TextBlock x:Name="FieldName" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </DockPanel>
+        </Button>
+
+        <Popup x:Name="Popup" PlacementTarget="{Binding #Field}" Placement="BottomEdgeAlignedLeft" VerticalOffset="2"
+               IsLightDismissEnabled="True">
+            <Border Classes="Popup" Width="{Binding #Field.Bounds.Width}" MinWidth="320" Padding="6" TextElement.FontFamily="{StaticResource UiFont}">
+                <!-- The list gives way first where there is little height: above a phone's keyboard. -->
+                <DockPanel>
+                    <TextBox x:Name="Search" DockPanel.Dock="Top" PlaceholderText="{l:T 'Search: euro, rupiah, IDR…'}" Margin="0,0,0,6"
+                             AutomationProperties.Name="Search currencies" />
+                    <TextBlock x:Name="NoMatch" DockPanel.Dock="Top" Classes="Caption" Margin="10,6" IsVisible="False" TextWrapping="Wrap" />
+                    <ListBox x:Name="Results" MaxHeight="300" Background="Transparent"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Currencies">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="x:Object">
+                                <Grid ColumnDefinitions="44,*,Auto">
+                                    <TextBlock Text="{ReflectionBinding Symbol}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{ReflectionBinding Name}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Text="{ReflectionBinding Code}" Classes="Caption"
+                                               VerticalAlignment="Center" Margin="10,0,0,0" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Popup>
+    </Panel>
+</UserControl>

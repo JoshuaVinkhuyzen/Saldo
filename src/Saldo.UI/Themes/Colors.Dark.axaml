@@ -1,0 +1,44 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Dark: true black. The ground is #000000 so an OLED screen switches those pixels off; cards
+        sit only just above it and are told apart by a faint outline rather than a lighter fill or
+        a shadow (a shadow does not show on black). Same keys as Colors.Light.xaml.
+    -->
+
+    <SolidColorBrush x:Key="Ground" Color="#000000" />
+    <SolidColorBrush x:Key="Surface" Color="#0B0B0B" />
+    <SolidColorBrush x:Key="SurfaceSunken" Color="#161616" />
+    <SolidColorBrush x:Key="Ink" Color="#ECE8E3" />
+    <SolidColorBrush x:Key="InkMuted" Color="#A69F98" />
+    <SolidColorBrush x:Key="InkFaint" Color="#7D7771" />
+    <SolidColorBrush x:Key="Line" Color="#1B1B1B" />
+    <SolidColorBrush x:Key="LineStrong" Color="#2C2C2C" />
+    <SolidColorBrush x:Key="NavInk" Color="#B5AEA7" />
+
+    <SolidColorBrush x:Key="Accent" Color="#4DB39C" />
+    <SolidColorBrush x:Key="AccentHover" Color="#68C4AF" />
+    <SolidColorBrush x:Key="OnAccent" Color="#04110E" />
+    <SolidColorBrush x:Key="AccentWash" Color="#0E211D" />
+    <SolidColorBrush x:Key="AccentGlow" Color="#17372F" />
+
+    <!-- The dark data pair from the validated palette (CLAUDE.md, "The look"). -->
+    <SolidColorBrush x:Key="Income" Color="#28A085" />
+    <SolidColorBrush x:Key="Expense" Color="#C9792A" />
+    <SolidColorBrush x:Key="Saving" Color="#6B655F" />
+    <SolidColorBrush x:Key="Danger" Color="#EF6A62" />
+
+    <!-- Around every card: invisible where a shadow lifts the card, a hairline where it cannot. -->
+    <SolidColorBrush x:Key="CardBorder" Color="#222222" />
+
+    <SolidColorBrush x:Key="ScrollThumb" Color="#2E2E2E" />
+    <SolidColorBrush x:Key="ScrollThumbHover" Color="#4A4A4A" />
+
+    <!-- On black a shadow is invisible; the card outline does the work instead (see Saldo.axaml, Card). -->
+    <!-- Behind a dialog shown over the page: dims what it covers, so the dialog is what reads. -->
+    <SolidColorBrush x:Key="Scrim" Color="#B3000000" />
+
+    <BoxShadows x:Key="CardShadow">0 0 0 0 #00000000</BoxShadows>
+    <BoxShadows x:Key="PopupShadow">0 3 18 0 #99000000</BoxShadows>
+</ResourceDictionary>

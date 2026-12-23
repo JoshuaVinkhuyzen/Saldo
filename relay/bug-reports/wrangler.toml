@@ -1,0 +1,32 @@
+# Saldo's bug-report relay (README.md beside this file).
+name = "saldo-bug-reports"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Where reports go, as "owner/name": the public repository.
+REPOSITORY = "JoshuaVinkhuyzen/Saldo"
+# Labels for each report, comma-separated. Labels that don't exist yet are left off by GitHub
+# unless the token's owner can push to the repository (Joshua can), in which case they're made.
+LABELS = "bug,from Saldo"
+
+# The votes for a feature ("Ask for OneDrive"), kept in a small SQLite database of the Worker's own.
+# Deploying makes it; it is on the free plan. Never remove or rename it: that would lose the count.
+[[durable_objects.bindings]]
+name = "VOTES"
+class_name = "Votes"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Votes"]
+
+# At most 3 reports or votes a minute from one address, per Cloudflare location.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 3
+  period = 60
+
+# The GitHub token is a secret, never in this file:  npx wrangler secret put GITHUB_TOKEN

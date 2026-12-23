@@ -1,0 +1,211 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:loc="using:Saldo.Presentation.Localization"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             xmlns:controls="using:Saldo.UI.Controls"
+             xmlns:views="using:Saldo.UI.Views"
+             xmlns:dialogs="using:Saldo.UI.Views.Dialogs"
+             x:Class="Saldo.UI.Views.Dialogs.WelcomeDialog"
+             x:DataType="vm:WelcomeViewModel"
+             controls:DialogLayer.FitsHeight="True"
+             Width="680">
+    <UserControl.Styles>
+        <!-- One height for every step, so the buttons don't jump; but not on a phone on its side
+             (Short), where that height is more than the screen. A step too long for the screen
+             scrolls between the top and the buttons, so Next is always in sight. -->
+        <Style Selector="dialogs|WelcomeDialog">
+            <Setter Property="MinHeight" Value="520" />
+        </Style>
+        <Style Selector="views|ShellView.Short dialogs|WelcomeDialog">
+            <Setter Property="MinHeight" Value="0" />
+        </Style>
+        <Style Selector="TextBlock.StepTitle">
+            <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <!-- A choice drawn as a card, outlined in the accent when picked. -->
+        <Style Selector="ListBox.Choices ListBoxItem">
+            <Setter Property="Margin" Value="0,0,10,10" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- The first-time setup, one step at a time. -->
+    <Border Classes="Card" Padding="28,24">
+        <DockPanel>
+            <!-- Footer: where you are, and the way on. -->
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+                <TextBlock DockPanel.Dock="Left" Text="{Binding StepText}" Classes="Caption" VerticalAlignment="Center" AutomationProperties.HelpText="WelcomeStep" />
+                <WrapPanel HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="8" ItemsAlignment="End">
+                    <Button Content="{l:T Skip setup}" Classes="Quiet" Command="{Binding FinishCommand}" IsVisible="{Binding !IsLastStep}" />
+                    <Button Content="{l:T Back}" Command="{Binding BackCommand}" IsVisible="{Binding !IsFirstStep}" AutomationProperties.Name="Back" />
+                    <Button Content="{l:T Next}" Classes="Primary" Command="{Binding NextCommand}" IsVisible="{Binding !IsLastStep}" AutomationProperties.Name="Next" />
+                    <Button Content="{l:T Start using Saldo}" Classes="Primary" Command="{Binding FinishCommand}" IsVisible="{Binding IsLastStep}"
+                            AutomationProperties.Name="Start using Saldo" />
+                </WrapPanel>
+            </DockPanel>
+
+            <ScrollViewer x:Name="StepScroll" HorizontalScrollBarVisibility="Disabled">
+            <Panel>
+                <!-- 1. Language -->
+                <DockPanel IsVisible="{Binding Step, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=0}">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                        <TextBlock Text="{l:T Welcome to Saldo}" Classes="StepTitle" />
+                        <TextBlock Classes="Muted" TextWrapping="Wrap"
+                                   Text="{l:T 'Your income, spending and investments together, on your own device. A few choices first; all of them can be changed later in Settings.'}" />
+                        <TextBlock Text="{l:T Which language?}" Classes="CardTitle" Margin="0,16,0,0" />
+                    </StackPanel>
+                    <ListBox Classes="Choices" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" Background="Transparent"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="Languages">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="loc:Language">
+                                <DockPanel Width="160">
+                                    <controls:FlagIcon Code="{Binding Flag}" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,2,10,0" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding NativeName}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{l:Tr EnglishName}" Classes="Caption" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+
+                <!-- 2. Look -->
+                <StackPanel IsVisible="{Binding Step, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=1}">
+                    <TextBlock Text="{l:T How should it look?}" Classes="StepTitle" />
+                    <TextBlock Classes="Muted" Margin="0,0,0,16" TextWrapping="Wrap" Text="{l:T 'Pick one; Saldo changes as soon as you choose.'}" />
+                    <ListBox Classes="Choices" ItemsSource="{x:Static vm:WelcomeViewModel.Themes}" SelectedItem="{Binding SelectedTheme}"
+                             Background="Transparent" AutomationProperties.Name="Themes">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <controls:CardRow MinItemWidth="170" Spacing="10" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ThemeChoice">
+                                <StackPanel>
+                                    <!-- A miniature of the look, in its own colours: these are data, not the app's theme. -->
+                                    <Border Height="78" CornerRadius="8" Padding="10" Margin="0,0,0,10"
+                                            Background="{Binding Ground, Converter={x:Static c:ColorBrushConverter.Instance}}">
+                                        <Border CornerRadius="6" Padding="8" Background="{Binding Surface, Converter={x:Static c:ColorBrushConverter.Instance}}">
+                                            <StackPanel>
+                                                <Border Height="6" Width="70" CornerRadius="3" HorizontalAlignment="Left"
+                                                        Background="{Binding Ink, Converter={x:Static c:ColorBrushConverter.Instance}}" />
+                                                <Border Height="5" Width="100" CornerRadius="3" HorizontalAlignment="Left" Margin="0,6,0,0" Opacity="0.45"
+                                                        Background="{Binding Ink, Converter={x:Static c:ColorBrushConverter.Instance}}" />
+                                                <Border Height="12" Width="40" CornerRadius="4" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                                        Background="{Binding Accent, Converter={x:Static c:ColorBrushConverter.Instance}}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Border>
+                                    <TextBlock Text="{l:Tr Name}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{l:Tr Description}" Classes="Caption" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+
+                <!-- 3. Currency -->
+                <StackPanel IsVisible="{Binding Step, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=2}">
+                    <TextBlock Text="{l:T Which currency?}" Classes="StepTitle" />
+                    <TextBlock Classes="Muted" Margin="0,0,0,16" TextWrapping="Wrap"
+                               Text="{l:T 'Saldo keeps one currency for everything. Type to search: a name, a country or a code.'}" />
+                    <!-- At most 380 wide, narrower on a phone. -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MaxWidth="380" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <controls:CurrencyPicker Symbol="{Binding CurrencySymbol}" Code="{Binding CurrencyCode}" />
+                    </Grid>
+                    <TextBlock Classes="Caption" Margin="2,14,0,4" Text="{l:T Amounts and dates will look like this}" />
+                    <TextBlock Text="{Binding MoneyPreview}" Classes="BigFigure" Margin="2,0,0,0" AutomationProperties.HelpText="WelcomeMoneyPreview" />
+                    <TextBlock Text="{Binding DatePreview}" Classes="Figure" Margin="2,4,0,0" AutomationProperties.HelpText="WelcomeDatePreview" />
+                    <TextBlock Classes="Caption" Margin="2,14,0,0" TextWrapping="Wrap"
+                               Text="{l:T 'The separators and the date format follow the region settings of your device. Both can be changed in Settings.'}" />
+                </StackPanel>
+
+                <!-- 4. What is saved now: the starting balance, optional -->
+                <StackPanel IsVisible="{Binding Step, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=3}">
+                    <TextBlock Text="{l:T What do you have saved now?}" Classes="StepTitle" />
+                    <TextBlock Classes="Muted" Margin="0,0,0,16" TextWrapping="Wrap"
+                               Text="{l:T 'All your accounts together. Saldo starts the running total from it, so the emergency fund knows what is already there. Leave it empty to skip this.'}" />
+                    <TextBlock Text="{Binding SavedError}" Classes="ErrorText" Margin="0,0,0,10" TextWrapping="Wrap"
+                               IsVisible="{Binding SavedError, Converter={x:Static c:Is.NotNull}}" AutomationProperties.HelpText="WelcomeSavedError" />
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,16,10">
+                            <TextBlock Text="{l:T Saved}" Classes="Caption" Margin="2,0,0,4" />
+                            <TextBox Text="{Binding SavedText}" Width="220" PlaceholderText="{Binding SavedHint}" Classes.Invalid="{Binding SavedInvalid}"
+                                     AutomationProperties.Name="Saved now" TextInputOptions.ContentType="Number" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <TextBlock Text="{l:T On}" Classes="Caption" Margin="2,0,0,4" />
+                            <controls:DateBox Width="180" Date="{Binding SavedDate}" HasError="{Binding SavedDateInvalid, Mode=OneWayToSource}" AutomationName="Saved on" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding SavedPreview}" Classes="Figure" Margin="2,0,0,0" AutomationProperties.HelpText="WelcomeSavedPreview"
+                               IsVisible="{Binding SavedPreview, Converter={x:Static c:Is.NotNull}}" />
+                    <Border Background="{DynamicResource SurfaceSunken}" CornerRadius="10" Padding="14,10" Margin="0,16,0,0">
+                        <TextBlock Classes="Caption" TextWrapping="Wrap"
+                                   Text="{l:T 'Entries you add for days before this date count as well. If you will enter this month from its first day, give what you had then, and that date. It can be changed in the Ledger.'}" />
+                    </Border>
+                </StackPanel>
+
+                <!-- 5. Google Drive -->
+                <StackPanel IsVisible="{Binding Step, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=4}">
+                    <TextBlock Text="{l:T Back up to Google Drive?}" Classes="StepTitle" />
+                    <TextBlock Classes="Muted" Margin="0,0,0,16" TextWrapping="Wrap"
+                               Text="{l:T 'Saldo keeps everything on this device and makes a backup of it every day you use it. A copy in your own Google Drive would survive a lost or broken device.'}" />
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Classes="Pill" GroupName="Drive" Content="{l:T 'Yes, please'}" IsChecked="{Binding WantsGoogleDrive}" />
+                        <RadioButton Classes="Pill" GroupName="Drive" Content="{l:T No thanks}" IsChecked="{Binding DeclinesGoogleDrive}" />
+                    </StackPanel>
+                    <Border Background="{DynamicResource SurfaceSunken}" CornerRadius="10" Padding="14,10" Margin="0,16,0,0">
+                        <TextBlock Classes="Caption" TextWrapping="Wrap"
+                                   Text="{l:T 'The copy is encrypted with a passphrase only you know. Sign in and choose it in Settings, under Data, whenever you like; Saldo reminds you there. You can change your mind there too.'}" />
+                    </Border>
+                </StackPanel>
+
+                <!-- 6. Ready -->
+                <StackPanel IsVisible="{Binding Step, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=5}">
+                    <TextBlock Text="{l:T Ready}" Classes="StepTitle" />
+                    <TextBlock Classes="Muted" Margin="0,0,0,20" TextWrapping="Wrap"
+                               Text="{l:T 'Start in the Ledger: add what you earn and spend. The other pages fill in from there.'}" />
+                    <!-- The label sits beside the switch, not in it, so it can wrap on a phone. -->
+                    <DockPanel>
+                        <ToggleSwitch DockPanel.Dock="Left" IsChecked="{Binding ShowGuides}" AutomationProperties.Name="Show guides"
+                                      OnContent="{x:Null}" OffContent="{x:Null}" MinWidth="0" Margin="0,0,4,0" VerticalAlignment="Top" />
+                        <TextBlock Text="{l:T Show a short guide on each page the first time}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Classes="Caption" Margin="2,6,0,0" TextWrapping="Wrap" Text="{l:T 'Settings, Help, Getting started shows any of them again.'}" />
+                    <!-- Only for a ledger with no categories of its own yet. -->
+                    <StackPanel Margin="0,20,0,0" IsVisible="{Binding CanAddStarterCategories}">
+                        <DockPanel>
+                            <ToggleSwitch DockPanel.Dock="Left" IsChecked="{Binding AddStarterCategories}" AutomationProperties.Name="Starter categories"
+                                          OnContent="{x:Null}" OffContent="{x:Null}" MinWidth="0" Margin="0,0,4,0" VerticalAlignment="Top" />
+                            <TextBlock Text="{l:T Start with a few common categories}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Classes="Caption" Margin="2,6,0,0" TextWrapping="Wrap" Text="{Binding StarterNames}" AutomationProperties.HelpText="StarterNames" />
+                        <TextBlock Classes="Caption" Margin="2,4,0,0" TextWrapping="Wrap"
+                                   Text="{l:T 'Rename, recolour or remove them in Settings, under Categories. Without them you make your own as you go.'}" />
+                    </StackPanel>
+                </StackPanel>
+            </Panel>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>

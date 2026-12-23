@@ -1,0 +1,176 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             xmlns:controls="using:Saldo.UI.Controls"
+             x:Class="Saldo.UI.Views.Dialogs.ImportDialog"
+             x:DataType="vm:ImportViewModel"
+             MaxWidth="760">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.FieldLabel">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+            <Setter Property="Margin" Value="2,0,0,4" />
+        </Style>
+        <Style Selector="TextBlock.Income">
+            <Setter Property="Foreground" Value="{DynamicResource Income}" />
+        </Style>
+        <Style Selector="TextBlock.Expense">
+            <Setter Property="Foreground" Value="{DynamicResource Expense}" />
+        </Style>
+        <Style Selector="TextBlock.Section">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,16,0,4" />
+        </Style>
+        <!-- One line per column or category: its name on the left, its choice on the right; stacked on a phone. -->
+        <Style Selector="Border.Line">
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="0,8" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- Import a file (0.5.0): the mapping step for a spreadsheet, then the preview. Nothing is saved before Import. -->
+    <Border Classes="Card" Padding="22">
+        <StackPanel>
+            <TextBlock Text="{Binding Title}" Classes="PageTitle" FontSize="21" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding StepCaption}" Classes="Muted" TextWrapping="Wrap" Margin="0,6,0,0" />
+            <TextBlock Text="{Binding Error}" Classes="ErrorText" Margin="0,10,0,0" TextWrapping="Wrap"
+                       IsVisible="{Binding Error, Converter={x:Static c:Is.NotNull}}" AutomationProperties.HelpText="ImportError" />
+
+            <!-- ===== Step 1: the columns ===== -->
+            <StackPanel IsVisible="{Binding IsColumnsStep}" Margin="0,14,0,0">
+                <controls:CardRow MinItemWidth="260" Spacing="14">
+                    <StackPanel VerticalAlignment="Top" IsVisible="{Binding HasSeveralSheets}">
+                        <TextBlock Text="{l:T Sheet}" Classes="FieldLabel" />
+                        <ComboBox ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet}" HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="Sheet" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Top">
+                        <TextBlock Text="{l:T Column names}" Classes="FieldLabel" />
+                        <ComboBox ItemsSource="{Binding HeaderRows}" SelectedItem="{Binding SelectedHeaderRow}" HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="Column names" />
+                    </StackPanel>
+                </controls:CardRow>
+
+                <TextBlock Text="{l:T What each column holds}" Classes="Section" />
+                <ItemsControl ItemsSource="{Binding Columns}" AutomationProperties.Name="Columns">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ImportColumnViewModel">
+                            <Border Classes="Line">
+                                <controls:CardRow MinItemWidth="240" Spacing="12">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Samples}" Classes="Caption" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <ComboBox ItemsSource="{Binding Roles}" SelectedItem="{Binding Role}" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                              AutomationProperties.Name="{Binding Name}" />
+                                </controls:CardRow>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="{Binding MappingProblem}" Classes="ErrorText" Margin="0,12,0,0" TextWrapping="Wrap"
+                           IsVisible="{Binding MappingProblem, Converter={x:Static c:Is.NotNull}}" AutomationProperties.HelpText="MappingProblem" />
+                <Border Background="{DynamicResource SurfaceSunken}" CornerRadius="10" Padding="14,10" Margin="0,14,0,0"
+                        IsVisible="{Binding ReadSummary, Converter={x:Static c:Is.NotNull}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding ReadSummary}" TextWrapping="Wrap" AutomationProperties.HelpText="ReadSummary" />
+                        <TextBlock Classes="Caption" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="{Binding Example, Converter={x:Static c:Is.NotNull}}">
+                            <Run Text="{l:T 'The first, as Saldo reads it:'}" /><Run Text=" " /><Run Text="{Binding Example}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ===== Step 2: the preview ===== -->
+            <StackPanel IsVisible="{Binding IsPreviewStep}" Margin="0,14,0,0">
+                <ItemsControl ItemsSource="{Binding Summary}" AutomationProperties.Name="Import summary">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel IsVisible="{Binding HasCategoryChoices}">
+                    <TextBlock Text="{l:T Categories in the file}" Classes="Section" />
+                    <TextBlock Classes="Caption" TextWrapping="Wrap"
+                               Text="{l:T 'Where the rows of each go: a new category, or one you already have.'}" />
+                    <ItemsControl ItemsSource="{Binding CategoryChoices}" AutomationProperties.Name="Categories in the file">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ImportCategoryViewModel">
+                                <Border Classes="Line">
+                                    <controls:CardRow MinItemWidth="240" Spacing="12">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Detail}" Classes="Caption" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                                  AutomationProperties.Name="{Binding Name}" />
+                                    </controls:CardRow>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel IsVisible="{Binding CanApplySettings}" Margin="0,14,0,0">
+                    <CheckBox IsChecked="{Binding ApplySettings}" AutomationProperties.Name="Use this file's settings too">
+                        <TextBlock TextWrapping="Wrap">
+                            <TextBlock.Text>
+                                <l:T Key="Use this file's settings too" />
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </CheckBox>
+                    <TextBlock Text="{Binding SettingsDetail}" Classes="Caption" TextWrapping="Wrap" Margin="28,0,0,0" />
+                </StackPanel>
+
+                <TextBlock Text="{l:T Rows}" Classes="Section" />
+                <WrapPanel Margin="0,0,0,8">
+                    <RadioButton Classes="Pill" GroupName="ImportRows" Content="{Binding ToAddLabel}" Margin="0,0,6,6" AutomationProperties.Name="To add"
+                                 IsChecked="{Binding Filter, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=ToAdd}" />
+                    <RadioButton Classes="Pill" GroupName="ImportRows" Content="{Binding NeedsALookLabel}" Margin="0,0,6,6" AutomationProperties.Name="Needs a look"
+                                 IsChecked="{Binding Filter, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=NeedsALook}" />
+                    <RadioButton Classes="Pill" GroupName="ImportRows" Content="{Binding AllLabel}" Margin="0,0,6,6" AutomationProperties.Name="All rows"
+                                 IsChecked="{Binding Filter, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=All}" />
+                </WrapPanel>
+                <ListBox ItemsSource="{Binding Rows}" MaxHeight="320" BorderThickness="1" BorderBrush="{DynamicResource Line}"
+                         Background="Transparent" Padding="4" AutomationProperties.Name="Rows">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ImportRowViewModel">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <CheckBox IsChecked="{Binding IsIncluded}" IsEnabled="{Binding CanTick}" VerticalAlignment="Top" Margin="0,0,6,0"
+                                          AutomationProperties.Name="{Binding LineText}" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <TextBlock TextTrimming="CharacterEllipsis">
+                                        <Run Text="{Binding Date}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Description}" />
+                                    </TextBlock>
+                                    <TextBlock Classes="Caption" TextWrapping="Wrap">
+                                        <Run Text="{Binding LineText}" /><Run Text="  ·  " /><Run Text="{Binding Where}" /><Run Text="  " /><Run Text="{Binding Status}" FontWeight="SemiBold" />
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Note}" Classes="Caption" Foreground="{DynamicResource Expense}" TextWrapping="Wrap"
+                                               IsVisible="{Binding Note, Converter={x:Static c:Is.NotNull}}" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="{Binding Amount}" Classes="Figure" VerticalAlignment="Top"
+                                           Classes.Income="{Binding IsIncome}" Classes.Expense="{Binding !IsIncome}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+
+            <DockPanel Margin="0,20,0,0" LastChildFill="False">
+                <Button DockPanel.Dock="Left" Content="{l:T Back}" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" AutomationProperties.Name="Back" />
+                <Button DockPanel.Dock="Right" Content="{l:T Next}" Classes="Primary" Command="{Binding NextCommand}" IsVisible="{Binding IsColumnsStep}"
+                        IsDefault="True" AutomationProperties.Name="Next" />
+                <Button DockPanel.Dock="Right" Content="{Binding ImportText}" Classes="Primary" Command="{Binding ImportCommand}" IsVisible="{Binding IsPreviewStep}"
+                        AutomationProperties.Name="Import" />
+                <Button DockPanel.Dock="Right" Content="{l:T Cancel}" Command="{Binding CancelCommand}" IsCancel="True" Margin="0,0,8,0"
+                        AutomationProperties.Name="Cancel" />
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             x:Class="Saldo.UI.Views.Dialogs.NewNameDialog"
+             x:DataType="vm:NewNameViewModel"
+             Width="420">
+    <UserControl.Styles>
+        <!-- Sixteen swatches; the chosen one is ringed. The name always sits beside a category's
+             colour elsewhere, so colour is never the only thing telling them apart. -->
+        <Style Selector="ListBox.Swatches ListBoxItem">
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Width="30" Height="30" CornerRadius="15" BorderThickness="2" BorderBrush="{TemplateBinding BorderBrush}" Background="Transparent">
+                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="ListBox.Swatches ListBoxItem:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+        </Style>
+        <Style Selector="ListBox.Swatches ListBoxItem:selected">
+            <Setter Property="BorderBrush" Value="{DynamicResource Ink}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="Card" Padding="22">
+        <StackPanel>
+            <TextBlock Text="{Binding Title}" Classes="PageTitle" FontSize="21" />
+            <TextBlock Text="{Binding Context}" Classes="Caption" Margin="0,4,0,0" IsVisible="{Binding Context, Converter={x:Static c:Is.NotNull}}" />
+            <TextBlock Text="{Binding ErrorMessage}" Classes="ErrorText" Margin="0,12,0,0" IsVisible="{Binding ErrorMessage, Converter={x:Static c:Is.NotNull}}" />
+
+            <!-- Where it goes, when that is a choice: Investment or Pension for a new holding. -->
+            <StackPanel IsVisible="{Binding ShowsParents}">
+                <TextBlock Text="{l:T Under}" Classes="Caption" Margin="2,16,0,4" />
+                <ListBox ItemsSource="{Binding Parents}" SelectedItem="{Binding SelectedParent}" Background="Transparent" AutomationProperties.Name="Under">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="8" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:NameOption">
+                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+
+            <TextBlock Text="{l:T Name}" Classes="Caption" Margin="2,16,0,4" />
+            <TextBox x:Name="NameBox" Text="{Binding Name}" MaxLength="60" AutomationProperties.Name="Name" />
+
+            <StackPanel IsVisible="{Binding ShowsColors}">
+                <TextBlock Text="{l:T Colour}" Classes="Caption" Margin="2,16,0,6" />
+                <ListBox Classes="Swatches" ItemsSource="{Binding Colors}" SelectedItem="{Binding SelectedColor}" Background="Transparent"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Colour">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Ellipse Width="20" Height="20" Fill="{Binding Converter={x:Static c:ColorBrushConverter.Instance}}"
+                                     AutomationProperties.Name="{Binding}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <!-- How it will look in the Ledger. -->
+                <StackPanel Orientation="Horizontal" Margin="2,6,0,0">
+                    <Ellipse Width="9" Height="9" Margin="0,0,8,0" VerticalAlignment="Center"
+                             Fill="{Binding SelectedColor, Converter={x:Static c:ColorBrushConverter.Instance}}" />
+                    <TextBlock Classes="Muted" Text="{Binding Name}" />
+                </StackPanel>
+            </StackPanel>
+
+            <WrapPanel HorizontalAlignment="Right" Margin="0,22,0,0" ItemSpacing="8" LineSpacing="8" ItemsAlignment="End">
+                <Button Content="{l:T Cancel}" Command="{Binding CancelCommand}" IsCancel="True" AutomationProperties.Name="Cancel" />
+                <Button Content="{l:T Create}" Classes="Primary" Command="{Binding SaveCommand}" IsDefault="True" AutomationProperties.Name="Create" />
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

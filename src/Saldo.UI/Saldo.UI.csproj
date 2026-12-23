@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Saldo's Avalonia UI: the views, controls, themes and platform services every head shares.
+       It draws the view models in Saldo.Presentation. A head
+       (Saldo.Desktop for Windows, Saldo.Android) starts it and adds what only it can do. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Bindings are checked when the XAML is compiled, against each view's x:DataType. -->
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Open Sans, Saldo's font on every platform (SIL Open Font Licence: OpenSans-OFL.txt beside it). -->
+    <AvaloniaResource Include="Assets\Fonts\*.ttf" />
+    <!-- The window's icon (tools/icon.py draws it; the Windows head also puts it on the exe). -->
+    <AvaloniaResource Include="Assets\Saldo.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Saldo.Core\Saldo.Core.csproj" />
+    <ProjectReference Include="..\Saldo.Presentation\Saldo.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.10" />
+  </ItemGroup>
+
+</Project>

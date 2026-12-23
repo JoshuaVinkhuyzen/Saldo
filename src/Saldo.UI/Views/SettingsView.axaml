@@ -1,0 +1,426 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             xmlns:controls="using:Saldo.UI.Controls"
+             xmlns:views="using:Saldo.UI.Views"
+             x:Class="Saldo.UI.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+    <UserControl.Styles>
+        <!-- The language list: 320 wide, or the card's width on a phone. -->
+        <Style Selector="ComboBox.LanguageBox">
+            <Setter Property="Width" Value="320" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="views|ShellView.Narrow ComboBox.LanguageBox">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="TextBlock.FieldLabel">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+            <Setter Property="Margin" Value="2,0,0,4" />
+        </Style>
+        <Style Selector="Button.LinkRow">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <!-- Four tabs, or Back up to's three places, on a 360-wide phone in Dutch or Indonesian: a little
+             less padding each, so they keep to one line. -->
+        <Style Selector="views|ShellView.Narrow :is(Panel).TightPills RadioButton.Pill">
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
+        <!-- A part of a card (this device, Google Drive): a title smaller than the card's. -->
+        <Style Selector="TextBlock.SectionTitle">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <!-- A theme to pick, drawn as a card that is outlined in the accent when picked. -->
+        <Style Selector="ListBox.Choices ListBoxItem">
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel Classes="Page">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <TextBlock Text="{l:T Settings}" Classes="PageTitle" />
+            <TextBlock Classes="Muted PageIntro" Margin="0,3,0,0" TextWrapping="Wrap" Text="{l:T 'How Saldo looks and writes amounts, your categories, your data and its backups, and help.'}" />
+            <StackPanel Orientation="Horizontal" Margin="0,14,0,0" Classes="TightPills" controls:Guide.Key="settings.tabs">
+                <RadioButton Classes="Pill" GroupName="SettingsTab" Content="{l:T General}" AutomationProperties.Name="General"
+                             IsChecked="{Binding Tab, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=General}" />
+                <RadioButton Classes="Pill" GroupName="SettingsTab" Content="{l:T Categories}" AutomationProperties.Name="Categories"
+                             IsChecked="{Binding Tab, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Categories}" />
+                <RadioButton Classes="Pill" GroupName="SettingsTab" Content="{l:T Data}" AutomationProperties.Name="Data"
+                             IsChecked="{Binding Tab, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Data}" />
+                <RadioButton Classes="Pill" GroupName="SettingsTab" Content="{l:T Help}" AutomationProperties.Name="Help"
+                             IsChecked="{Binding Tab, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Help}" />
+            </StackPanel>
+        </StackPanel>
+
+        <Panel>
+            <!-- ===== General ===== -->
+            <ScrollViewer IsVisible="{Binding Tab, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=General}">
+                <StackPanel Margin="0,0,0,20" MaxWidth="820" HorizontalAlignment="Left">
+                    <!-- The look: applies as soon as it is picked. -->
+                    <Border Classes="Card" Padding="22,18" Margin="0,0,0,14" controls:Guide.Key="settings.appearance">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Look and language}" Classes="CardTitle" />
+                            <TextBlock Classes="Caption" Margin="0,2,0,14" TextWrapping="Wrap" Text="{l:T Both change at once.}" />
+                            <TextBlock Text="{l:T Theme}" Classes="FieldLabel" />
+                            <ListBox Classes="Choices" ItemsSource="{Binding ThemeChoices}" SelectedItem="{Binding SelectedTheme}"
+                                     Background="Transparent" AutomationProperties.Name="Theme">
+                                <!-- One row of three, sharing the width, however narrow the window. -->
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <controls:CardRow MinItemWidth="170" Spacing="10" />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ThemeChoice">
+                                        <StackPanel>
+                                            <!-- A small picture of the theme, in its own colours: these are data, not the app's theme. -->
+                                            <Border Height="58" CornerRadius="7" Padding="8" Margin="0,0,0,8"
+                                                    Background="{Binding Ground, Converter={x:Static c:ColorBrushConverter.Instance}}">
+                                                <Border CornerRadius="5" Padding="7" Background="{Binding Surface, Converter={x:Static c:ColorBrushConverter.Instance}}">
+                                                    <StackPanel>
+                                                        <Border Height="5" Width="60" CornerRadius="3" HorizontalAlignment="Left"
+                                                                Background="{Binding Ink, Converter={x:Static c:ColorBrushConverter.Instance}}" />
+                                                        <Border Height="10" Width="34" CornerRadius="3" HorizontalAlignment="Left" Margin="0,7,0,0"
+                                                                Background="{Binding Accent, Converter={x:Static c:ColorBrushConverter.Instance}}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Border>
+                                            <TextBlock Text="{l:Tr Name}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{l:Tr Description}" Classes="Caption" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Text="{l:T Language}" Classes="FieldLabel" Margin="2,6,0,4" />
+                            <ComboBox Classes="LanguageBox" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
+                                      AutomationProperties.Name="Language">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LanguageOption">
+                                        <StackPanel Orientation="Horizontal">
+                                            <controls:FlagIcon Code="{Binding Language.Flag}" VerticalAlignment="Center" Margin="0,0,9,0" />
+                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Classes="Caption" Margin="2,6,0,0" TextWrapping="Wrap"
+                                       Text="{l:T 'Most languages were translated by AI. If something reads wrong, tell us under Help, Report a bug.'}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- The screen: which way up a phone shows Saldo (0.5.0). Only where the screen can turn. -->
+                    <Border Classes="Card" Padding="22,18" Margin="0,0,0,14" IsVisible="{Binding CanRotate}">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Screen}" Classes="CardTitle" />
+                            <TextBlock Classes="Caption" Margin="0,2,0,12" TextWrapping="Wrap"
+                                       Text="{l:T 'Which way up Saldo is shown. Follow the phone turns with it, unless auto-rotate is off on the phone.'}" />
+                            <WrapPanel>
+                                <RadioButton Classes="Pill" GroupName="ScreenRotation" Content="{l:T Portrait}" AutomationProperties.Name="Portrait" Margin="0,0,6,6"
+                                             IsChecked="{Binding Rotation, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Portrait}" />
+                                <RadioButton Classes="Pill" GroupName="ScreenRotation" Content="{l:T Landscape}" AutomationProperties.Name="Landscape" Margin="0,0,6,6"
+                                             IsChecked="{Binding Rotation, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Landscape}" />
+                                <RadioButton Classes="Pill" GroupName="ScreenRotation" Content="{l:T Follow the phone}" AutomationProperties.Name="Follow the phone" Margin="0,0,6,6"
+                                             IsChecked="{Binding Rotation, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=FollowDevice}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Formats: a draft with a live preview, applied on Save. -->
+                    <Border Classes="Card" Padding="22,18" controls:Guide.Key="settings.formats">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Amounts and dates}" Classes="CardTitle" />
+                            <TextBlock Classes="Caption" Margin="0,2,0,16" TextWrapping="Wrap"
+                                       Text="{l:T 'Each part is independent, so euro amounts can sit next to ISO dates. Typed amounts are read with the same separators.'}" />
+                            <!-- Two to a row while each has 300, one under the other on a phone (each was cut to half a phone). -->
+                            <controls:CardRow MinItemWidth="300" Spacing="16" Margin="0,0,0,14">
+                                <StackPanel VerticalAlignment="Top">
+                                    <TextBlock Text="{l:T Main currency}" Classes="FieldLabel" />
+                                    <controls:CurrencyPicker Symbol="{Binding CurrencySymbol}" Code="{Binding CurrencyCode}" />
+                                    <TextBlock Classes="Caption" Margin="2,4,0,0" TextWrapping="Wrap"
+                                               Text="{l:T Everything is added up in it. What you pay in another currency is converted at the rate of its day.}" />
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Top">
+                                    <TextBlock Text="{l:T Symbol position}" Classes="FieldLabel" />
+                                    <ComboBox ItemsSource="{Binding SymbolPositions}" DisplayMemberBinding="{ReflectionBinding Label}"
+                                              SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding SymbolBeforeAmount}"
+                                              AutomationProperties.Name="Symbol position" />
+                                    <DockPanel Margin="0,10,0,0">
+                                        <ToggleSwitch DockPanel.Dock="Left" IsChecked="{Binding SpaceBetweenSymbolAndAmount}" OnContent="{x:Null}" OffContent="{x:Null}"
+                                                      MinWidth="0" Margin="0,0,4,0" VerticalAlignment="Top" AutomationProperties.Name="Space between symbol and amount" />
+                                        <TextBlock Text="{l:T Space between symbol and amount}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Top">
+                                    <TextBlock Text="{l:T Decimal separator}" Classes="FieldLabel" />
+                                    <ComboBox ItemsSource="{Binding DecimalSeparators}" DisplayMemberBinding="{ReflectionBinding Label}"
+                                              SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding DecimalSeparator}"
+                                              AutomationProperties.Name="Decimal separator" />
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Top">
+                                    <TextBlock Text="{l:T Thousands separator}" Classes="FieldLabel" />
+                                    <ComboBox ItemsSource="{Binding GroupSeparators}" DisplayMemberBinding="{ReflectionBinding Label}"
+                                              SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding GroupSeparator}"
+                                              AutomationProperties.Name="Thousands separator" />
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Top">
+                                    <TextBlock Text="{l:T Date format}" Classes="FieldLabel" />
+                                    <ComboBox ItemsSource="{Binding DateFormatChoices}" DisplayMemberBinding="{ReflectionBinding Label}"
+                                              SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding DateFormat}"
+                                              AutomationProperties.Name="Date format" />
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Top">
+                                    <TextBlock Text="{l:T First day of the week}" Classes="FieldLabel" />
+                                    <ComboBox ItemsSource="{Binding FirstDayChoices}" DisplayMemberBinding="{ReflectionBinding Label}"
+                                              SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding FirstDayOfWeek}"
+                                              AutomationProperties.Name="First day of the week" />
+                                </StackPanel>
+                            </controls:CardRow>
+                            <!-- Preview -->
+                            <Border Background="{DynamicResource SurfaceSunken}" CornerRadius="10" Padding="16,12" Margin="0,4,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T Preview}" Classes="Caption" Margin="0,0,0,4" />
+                                    <WrapPanel>
+                                        <TextBlock Text="{Binding MoneyPreview}" Classes="Figure" FontSize="17" FontWeight="SemiBold" Margin="0,0,24,0"
+                                                   AutomationProperties.HelpText="MoneyPreview" />
+                                        <TextBlock Text="{Binding NegativePreview}" Classes="Figure" FontSize="17" Margin="0,0,24,0"
+                                                   AutomationProperties.HelpText="NegativePreview" />
+                                        <TextBlock Text="{Binding DatePreview}" Classes="Figure" FontSize="17" Margin="0,0,24,0"
+                                                   AutomationProperties.HelpText="DatePreview" />
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding WeekPreview}" Classes="Caption" Margin="0,4,0,0" TextWrapping="Wrap"
+                                               AutomationProperties.HelpText="WeekPreview" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{Binding ValidationMessage}" Classes="ErrorText" Margin="0,0,0,10" AutomationProperties.HelpText="FormatValidation"
+                                       IsVisible="{Binding ValidationMessage, Converter={x:Static c:Is.NotNull}}" />
+                            <DockPanel>
+                                <WrapPanel DockPanel.Dock="Right" ItemSpacing="8" LineSpacing="8" ItemsAlignment="End">
+                                    <Button Content="{l:T Reset to defaults}" Classes="Quiet" Command="{Binding ResetToDefaultsCommand}" />
+                                    <Button Content="{l:T Save}" Classes="Primary" Command="{Binding SaveCommand}" AutomationProperties.Name="Save" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding StatusMessage}" Classes="Caption" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"
+                                           AutomationProperties.HelpText="FormatStatus" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ===== Categories ===== -->
+            <views:CategoryManagementView DataContext="{Binding Categories}"
+                                          IsVisible="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).Tab, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Categories}" />
+
+            <!-- ===== Data (0.5.0, feedback-2026-11-23 item 1) ===== -->
+            <ScrollViewer IsVisible="{Binding Tab, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Data}">
+                <StackPanel Margin="0,0,0,20" MaxWidth="820" HorizontalAlignment="Left">
+                    <!-- Backups: this device and Google Drive in one card, with one Back up now and one Restore.
+                         SettingsViewModel.Backups.cs. -->
+                    <Border Classes="Card" Padding="22,18" Margin="0,0,0,14" AutomationProperties.Name="Backups">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Backups}" Classes="CardTitle" />
+                            <TextBlock Classes="Caption" Margin="0,2,0,12" TextWrapping="Wrap"
+                                       Text="{l:T 'Saldo backs up your data by itself: on this device every day, and to your cloud once a day when you connect one. Back up now makes one at once; Restore puts one back.'}" />
+                            <!-- Where Back up now goes: offered only while Google Drive is connected, remembered on this device. -->
+                            <StackPanel IsVisible="{Binding OffersDestination}" Margin="0,0,0,6">
+                                <TextBlock Text="{l:T Back up to}" Classes="FieldLabel" />
+                                <WrapPanel Classes="TightPills">
+                                    <RadioButton Classes="Pill" GroupName="BackupDestination" Content="{l:T Both}" AutomationProperties.Name="Back up to both" Margin="0,0,4,6"
+                                                 IsChecked="{Binding Destination, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Both}" />
+                                    <RadioButton Classes="Pill" GroupName="BackupDestination" Content="{l:T This device}" AutomationProperties.Name="Back up to this device" Margin="0,0,4,6"
+                                                 IsChecked="{Binding Destination, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Device}" />
+                                    <RadioButton Classes="Pill" GroupName="BackupDestination" Content="{Binding Cloud.ShortName, FallbackValue={x:Null}}" AutomationProperties.Name="Back up to the cloud" Margin="0,0,4,6"
+                                                 IsChecked="{Binding Destination, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Cloud}" />
+                                </WrapPanel>
+                            </StackPanel>
+                            <WrapPanel>
+                                <Button Content="{l:T Back up now}" Classes="Primary" Margin="0,0,8,8" Command="{Binding BackUpNowCommand}" AutomationProperties.Name="Back up now" />
+                                <Button Content="{l:T Restore a backup…}" Classes="LinkRow" Command="{Binding RestoreBackupCommand}" AutomationProperties.Name="Restore a backup"
+                                        ToolTip.Tip="{l:T 'Go back to an earlier backup, on this device or in the cloud. What is in Saldo now is set aside first.'}" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding BackupProblem}" Classes="ErrorText" Margin="0,0,0,8" TextWrapping="Wrap" AutomationProperties.HelpText="BackupProblem"
+                                       IsVisible="{Binding BackupProblem, Converter={x:Static c:Is.NotNull}}" />
+                            <TextBlock Text="{Binding BackupDone}" Classes="Caption" Foreground="{DynamicResource Accent}" Margin="0,0,0,8" TextWrapping="Wrap" AutomationProperties.HelpText="BackupDone"
+                                       IsVisible="{Binding BackupDone, Converter={x:Static c:Is.NotNull}}" />
+                            <Rectangle Height="1" Fill="{DynamicResource Line}" Margin="0,6,0,14" />
+                            <!-- The two places, side by side while each has 300, one under the other on a phone. -->
+                            <controls:CardRow MinItemWidth="300" Spacing="28">
+                                <StackPanel VerticalAlignment="Top" AutomationProperties.Name="On this device">
+                                    <TextBlock Text="{l:T On this device}" Classes="SectionTitle" />
+                                    <TextBlock Classes="Caption" Margin="0,2,0,8" TextWrapping="Wrap"
+                                               Text="{l:T 'A copy on the first start of each day and before every update; the last ten days are kept.'}" />
+                                    <TextBlock Text="{Binding BackupStatus}" Margin="0,0,0,10" TextWrapping="Wrap" AutomationProperties.HelpText="BackupStatus" />
+                                    <WrapPanel>
+                                        <Button Content="{l:T Save a copy…}" Classes="LinkRow" Command="{Binding SaveCopyCommand}" AutomationProperties.Name="Save a copy"
+                                                ToolTip.Tip="{l:T 'A copy of your data somewhere else: a USB stick, a cloud folder'}" />
+                                        <!-- A phone has no folder to show: the copy is shared instead (IPlatformService.SharesFiles). -->
+                                        <Button Content="{l:T Share a copy…}" Classes="LinkRow" Command="{Binding ShareCopyCommand}" AutomationProperties.Name="Share a copy"
+                                                IsVisible="{Binding SharesFiles}"
+                                                ToolTip.Tip="{l:T 'A copy of your data, sent by mail or a chat, or put in a cloud folder'}" />
+                                        <Button Content="{l:T Open the backups folder}" Classes="LinkRow" Command="{Binding OpenBackupsFolderCommand}"
+                                                IsVisible="{Binding OpensFolders}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                                <!-- Google Drive (0.5.0): its own view and view model (CloudBackupCard, CloudBackupViewModel).
+                                     Sync's block (Sync now, last synced, conflicts) goes at its foot, in CloudBackupCard. -->
+                                <views:CloudBackupCard DataContext="{Binding Cloud}" VerticalAlignment="Top"
+                                                       IsVisible="{Binding $self.DataContext, Converter={x:Static c:Is.NotNull}}" />
+                            </controls:CardRow>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Your data (0.5.0): import a file, export everything, undo a recent import. SettingsViewModel.Data.cs. -->
+                    <Border Classes="Card" Padding="22,18" IsVisible="{Binding HasDataTransfer}" AutomationProperties.Name="Your data">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Your data}" Classes="CardTitle" />
+                            <TextBlock Classes="Caption" Margin="0,2,0,12" TextWrapping="Wrap"
+                                       Text="{l:T 'Export everything Saldo holds as CSV files in one zip, to keep or open elsewhere. Import entries from a CSV or Excel file, such as one from your bank, or bring back a Saldo export.'}" />
+                            <TextBlock Text="{Binding DataProblem}" Classes="ErrorText" Margin="0,0,0,10" TextWrapping="Wrap" AutomationProperties.HelpText="DataProblem"
+                                       IsVisible="{Binding DataProblem, Converter={x:Static c:Is.NotNull}}" />
+                            <!-- Import first: it is what this card is opened for most, and on a phone it is no longer
+                                 below the export buttons (the import session's note). -->
+                            <WrapPanel>
+                                <Button Content="{l:T Import a file…}" Classes="LinkRow" Command="{Binding ImportCommand}" AutomationProperties.Name="Import a file"
+                                        ToolTip.Tip="{l:T 'CSV, Excel (.xlsx, .xls) or a Saldo export. You see what will come in before anything is saved.'}" />
+                                <Button Content="{l:T Export everything…}" Classes="LinkRow" Command="{Binding ExportCommand}" AutomationProperties.Name="Export everything"
+                                        ToolTip.Tip="{l:T 'Entries, categories, valuations, the starting balance and your settings, as CSV files in a zip'}" />
+                                <!-- A phone: hand the export to the share sheet, as Share a copy does. -->
+                                <Button Content="{l:T Share an export…}" Classes="LinkRow" Command="{Binding ShareExportCommand}" AutomationProperties.Name="Share an export"
+                                        IsVisible="{Binding SharesFiles}" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding DataDone}" Classes="Caption" Foreground="{DynamicResource Accent}" TextWrapping="Wrap" AutomationProperties.HelpText="DataDone"
+                                       IsVisible="{Binding DataDone, Converter={x:Static c:Is.NotNull}}" />
+                            <StackPanel IsVisible="{Binding HasRecentImports}">
+                                <Rectangle Height="1" Fill="{DynamicResource Line}" Margin="0,8,0,12" />
+                                <TextBlock Text="{l:T Recent imports}" FontWeight="SemiBold" />
+                                <TextBlock Classes="Caption" TextWrapping="Wrap" Margin="0,2,0,6"
+                                           Text="{l:T 'An import can be undone for 30 days. Undo removes what it added, but keeps anything you have changed or used since.'}" />
+                                <ItemsControl ItemsSource="{Binding RecentImports}" AutomationProperties.Name="Recent imports">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ImportRecordRow">
+                                            <DockPanel Margin="0,6,0,0">
+                                                <Button DockPanel.Dock="Right" Content="{l:T Undo}" VerticalAlignment="Center" Margin="10,0,0,0"
+                                                        Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).UndoImportCommand}" CommandParameter="{Binding}"
+                                                        AutomationProperties.Name="Undo import" />
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding Detail}" Classes="Caption" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ===== Help ===== -->
+            <ScrollViewer IsVisible="{Binding Tab, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Help}">
+                <StackPanel Margin="0,0,0,20" MaxWidth="820" HorizontalAlignment="Left">
+                    <Border Classes="Card" Padding="22,18" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Help}" Classes="CardTitle" />
+                            <TextBlock Classes="Caption" Margin="0,2,0,12" TextWrapping="Wrap"
+                                       Text="{l:T 'Getting started walks you through a page, or the first-time setup again.'}" />
+                            <WrapPanel>
+                                <Button Content="{l:T Getting started}" Classes="Primary" Margin="0,0,8,8" Command="{Binding ShowGettingStartedCommand}" />
+                                <Button Content="{l:T About Saldo}" Classes="LinkRow" Command="{Binding ShowAboutCommand}" />
+                                <Button Content="{l:T Privacy policy}" Classes="LinkRow" Command="{Binding OpenPrivacyPolicyCommand}" IsVisible="{Binding HasPrivacyPolicy}" />
+                                <Button Content="{l:T Share the log}" Classes="LinkRow" Command="{Binding ShareLogCommand}" IsVisible="{Binding SharesFiles}" />
+                                <Button Content="{l:T Open the log folder}" Classes="LinkRow" Command="{Binding OpenLogFolderCommand}" IsVisible="{Binding OpensFolders}"
+                                        ToolTip.Tip="{l:T 'Where Saldo writes down what went wrong. The file to send with a bug report; it holds no amounts or names from your ledger.'}" />
+                                <Button Content="{l:T Licences}" Classes="LinkRow" Command="{Binding ShowLicencesCommand}" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding VersionText}" Classes="Caption" AutomationProperties.HelpText="Version" />
+                        </StackPanel>
+                    </Border>
+                    <!-- Updates (0.5.0): the switch for the check on start, and the check by hand. The notice itself is the shell's. -->
+                    <Border Classes="Card" Padding="22,18" Margin="0,0,0,14" DataContext="{Binding Updates}" x:DataType="vm:UpdatesViewModel"
+                            IsVisible="{Binding ChecksForUpdates}"
+                            AutomationProperties.Name="Updates">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Updates}" Classes="CardTitle" />
+                            <!-- Set up by the Windows installer, Saldo installs new versions itself; anywhere else it only points at them. -->
+                            <TextBlock Classes="Caption" Margin="0,2,0,12" TextWrapping="Wrap" IsVisible="{Binding Installs}"
+                                       Text="{l:T 'When Saldo starts it asks GitHub for a newer version, downloads it in the background, and installs it the next time you start Saldo. Nothing about you or your ledger is sent, and your data stays as it is.'}" />
+                            <TextBlock Classes="Caption" Margin="0,2,0,12" TextWrapping="Wrap" IsVisible="{Binding OnlyPoints}"
+                                       Text="{l:T 'Saldo can ask GitHub for the number of the newest version. That request is all it sends. It never installs anything by itself: Download opens the page where the new version can be taken.'}" />
+                            <!-- The label sits beside the switch, not in it, so it can wrap on a phone. -->
+                            <DockPanel Margin="0,0,0,10">
+                                <ToggleSwitch DockPanel.Dock="Left" IsChecked="{Binding CheckOnStart}" AutomationProperties.Name="Check for updates when Saldo starts"
+                                              OnContent="{x:Null}" OffContent="{x:Null}" MinWidth="0" Margin="0,0,4,0" VerticalAlignment="Top" />
+                                <TextBlock Text="{l:T Update Saldo automatically}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding Installs}" />
+                                <TextBlock Text="{l:T Check for updates when Saldo starts}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding OnlyPoints}" />
+                            </DockPanel>
+                            <WrapPanel>
+                                <Button Content="{l:T Check for updates}" Margin="0,0,8,8" Command="{Binding CheckNowCommand}" />
+                                <Button Content="{l:T Download}" Classes="Primary" Margin="0,0,8,8" Command="{Binding DownloadFoundCommand}" IsVisible="{Binding CanDownload}" />
+                                <Button Content="{l:T Restart now}" Classes="Primary" Margin="0,0,8,8" Command="{Binding InstallNowCommand}" IsVisible="{Binding CanRestart}" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.HelpText="UpdateStatus"
+                                       IsVisible="{Binding Status, Converter={x:Static c:Is.NotNull}}" />
+                        </StackPanel>
+                    </Border>
+                    <!-- Only where there is a keyboard (IPlatformService.HasKeyboard): not on a phone. -->
+                    <Border Classes="Card" Padding="22,18" Margin="0,0,0,14" IsVisible="{Binding HasKeyboard}"
+                            AutomationProperties.Name="Keyboard shortcuts">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Keyboard shortcuts}" Classes="CardTitle" Margin="0,0,0,10" />
+                            <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                                <Border Grid.Row="0" HorizontalAlignment="Left" Classes="KeyCap"><TextBlock Text="Ctrl+N" FontSize="13" /></Border>
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{l:T 'Add an entry, from any page'}" VerticalAlignment="Center" />
+                                <Border Grid.Row="1" HorizontalAlignment="Left" Classes="KeyCap"><TextBlock Text="Ctrl+F" FontSize="13" /></Border>
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{l:T Filter the Ledger}" VerticalAlignment="Center" />
+                                <Border Grid.Row="2" HorizontalAlignment="Left" Classes="KeyCap"><TextBlock Text="Ctrl+S" FontSize="13" /></Border>
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{l:T Sync with your other devices now}" VerticalAlignment="Center" />
+                                <Border Grid.Row="3" HorizontalAlignment="Left" Classes="KeyCap"><TextBlock Text="Ctrl+Z" FontSize="13" /></Border>
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{l:T 'Undo, while a page offers it'}" VerticalAlignment="Center" />
+                                <Border Grid.Row="4" HorizontalAlignment="Left" Classes="KeyCap"><TextBlock Text="Backspace" FontSize="13" /></Border>
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{l:T Back to the previous page}" VerticalAlignment="Center" />
+                                <Border Grid.Row="5" HorizontalAlignment="Left" Classes="KeyCap"><TextBlock Text="Esc" FontSize="13" /></Border>
+                                <TextBlock Grid.Row="5" Grid.Column="1" Text="{l:T Close the dialog}" VerticalAlignment="Center" />
+                                <Border Grid.Row="6" HorizontalAlignment="Left" Classes="KeyCap"><TextBlock Text="Ctrl+Enter" FontSize="13" /></Border>
+                                <TextBlock Grid.Row="6" Grid.Column="1" Text="{l:T 'Save and add another, in a new entry'}" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <!-- Report a bug (0.6.0): a prefilled issue on the public releases repository, opened in the browser. -->
+                    <Border Classes="Card" Padding="22,18" Margin="0,0,0,14" AutomationProperties.Name="Report a bug">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Report a bug}" Classes="CardTitle" />
+                            <TextBlock Classes="Caption" Margin="0,2,0,12" TextWrapping="Wrap"
+                                       Text="{l:T 'Something not working? Describe it, and Saldo turns it into a report on GitHub.'}" />
+                            <WrapPanel>
+                                <Button Content="{l:T Report a bug…}" Classes="Primary" Margin="0,0,8,8" Command="{Binding ReportBugCommand}" AutomationProperties.Name="Report a bug" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <!-- A deliberate stub; docs/plans.md lists the options. -->
+                    <Border Classes="Card" Padding="22,18">
+                        <StackPanel>
+                            <TextBlock Text="{l:T Coming later}" Classes="CardTitle" />
+                            <TextBlock Classes="Caption" Margin="0,2,0,12" TextWrapping="Wrap" Text="{l:T Not built yet. Each one says so when clicked.}" />
+                            <WrapPanel>
+                                <Button Content="{l:T Donate / support}" Classes="LinkRow" Command="{Binding ShowComingSoonCommand}" CommandParameter="Donating" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Panel>
+    </DockPanel>
+</UserControl>

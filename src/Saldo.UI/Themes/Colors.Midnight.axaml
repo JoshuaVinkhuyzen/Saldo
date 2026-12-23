@@ -1,0 +1,40 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Midnight: a deep blue, nearly black, so the screen stays lit (unlike Dark's true black) and
+        cards stand off the ground by a lighter navy. Same keys as Colors.Light.xaml.
+    -->
+
+    <SolidColorBrush x:Key="Ground" Color="#0B1120" />
+    <SolidColorBrush x:Key="Surface" Color="#131C30" />
+    <SolidColorBrush x:Key="SurfaceSunken" Color="#1A2540" />
+    <SolidColorBrush x:Key="Ink" Color="#E6EAF2" />
+    <SolidColorBrush x:Key="InkMuted" Color="#9BA6BB" />
+    <SolidColorBrush x:Key="InkFaint" Color="#6E7A92" />
+    <SolidColorBrush x:Key="Line" Color="#1D2842" />
+    <SolidColorBrush x:Key="LineStrong" Color="#2A3756" />
+    <SolidColorBrush x:Key="NavInk" Color="#B3BCCD" />
+
+    <SolidColorBrush x:Key="Accent" Color="#4DB39C" />
+    <SolidColorBrush x:Key="AccentHover" Color="#68C4AF" />
+    <SolidColorBrush x:Key="OnAccent" Color="#04110E" />
+    <SolidColorBrush x:Key="AccentWash" Color="#15283A" />
+    <SolidColorBrush x:Key="AccentGlow" Color="#1D3B47" />
+
+    <SolidColorBrush x:Key="Income" Color="#28A085" />
+    <SolidColorBrush x:Key="Expense" Color="#C9792A" />
+    <SolidColorBrush x:Key="Saving" Color="#5D6A84" />
+    <SolidColorBrush x:Key="Danger" Color="#EF6A62" />
+
+    <!-- Around every card: invisible where a shadow lifts the card, a hairline where it cannot. -->
+    <SolidColorBrush x:Key="CardBorder" Color="Transparent" />
+
+    <SolidColorBrush x:Key="ScrollThumb" Color="#2A3756" />
+    <SolidColorBrush x:Key="ScrollThumbHover" Color="#3D4C70" />
+    <!-- Behind a dialog shown over the page: dims what it covers, so the dialog is what reads. -->
+    <SolidColorBrush x:Key="Scrim" Color="#A6050A14" />
+
+    <BoxShadows x:Key="CardShadow">0 2 12 0 #59000000</BoxShadows>
+    <BoxShadows x:Key="PopupShadow">0 3 18 0 #8C000000</BoxShadows>
+</ResourceDictionary>

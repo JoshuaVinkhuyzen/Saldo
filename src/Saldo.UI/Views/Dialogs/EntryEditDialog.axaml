@@ -1,0 +1,155 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:enums="using:Saldo.Core.Enums"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             xmlns:controls="using:Saldo.UI.Controls"
+             x:Class="Saldo.UI.Views.Dialogs.EntryEditDialog"
+             x:DataType="vm:EntryEditViewModel"
+             Width="480">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.FieldLabel">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+            <Setter Property="Margin" Value="2,0,0,4" />
+        </Style>
+        <!-- A line under a field: what was understood, or what to watch out for. -->
+        <Style Selector="TextBlock.FieldNote">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+            <Setter Property="Margin" Value="2,4,0,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="RadioButton.Pill">
+            <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="Card" Padding="22">
+        <DockPanel>
+            <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,4,0,0" ItemSpacing="8" LineSpacing="8" ItemsAlignment="End">
+                <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}" IsCancel="True" AutomationProperties.Name="Cancel" />
+                <Button Content="{l:T Save and add another}" Command="{Binding SaveAndAddAnotherCommand}" IsVisible="{Binding CanAddAnother}"
+                        ToolTip.Tip="{l:T Save and add another (Ctrl+Enter)}" AutomationProperties.Name="Save and add another" />
+                <Button Content="{l:T Save}" Classes="Primary" Command="{Binding SaveCommand}" IsDefault="True" AutomationProperties.Name="Save" />
+            </WrapPanel>
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" Classes="PageTitle" FontSize="21" Margin="0,0,0,16" />
+
+                <!-- After "Save and add another": what went in, and a way to take it back. -->
+                <DockPanel Margin="0,0,0,10" IsVisible="{Binding AddedMessage, Converter={x:Static c:Is.NotNull}}">
+                    <Button DockPanel.Dock="Right" Content="{l:T Undo}" Padding="10,3" MinHeight="26" Margin="8,0,0,0" VerticalAlignment="Top"
+                            Command="{Binding UndoLastCommand}" AutomationProperties.Name="Undo last entry" IsVisible="{Binding CanUndoLast}" />
+                    <TextBlock Text="{Binding AddedMessage}" Classes="Caption" Foreground="{DynamicResource Accent}"
+                               AutomationProperties.HelpText="Added" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Text="{Binding ErrorMessage}" Classes="ErrorText" Margin="0,0,0,10" AutomationProperties.HelpText="EntryError"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static c:Is.NotNull}}" />
+
+                <TextBlock Text="{l:T Date}" Classes="FieldLabel" />
+                <controls:DateBox Date="{Binding Date}" HasError="{Binding DateInvalid, Mode=OneWayToSource}" AutomationName="Date" />
+                <TextBlock Text="{Binding DateNote}" Classes="FieldNote" Foreground="{DynamicResource Expense}" AutomationProperties.HelpText="DateNote"
+                           IsVisible="{Binding DateNote, Converter={x:Static c:Is.NotNull}}" />
+
+                <TextBlock Text="{l:T Amount}" Classes="FieldLabel" Margin="2,12,0,4" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBox x:Name="AmountBox" Text="{Binding AmountText}" PlaceholderText="{Binding AmountHint}"
+                             Classes.Invalid="{Binding AmountInvalid}" AutomationProperties.Name="Amount" TextInputOptions.ContentType="Number" />
+                    <!-- What it was in. Out of the Tab order, like New category: nearly every amount is in the main currency. -->
+                    <controls:CurrencyPicker Grid.Column="1" Width="112" Margin="8,0,0,0" IsCompact="True"
+                                             Symbol="{Binding Currency.CurrencySymbol}" Code="{Binding Currency.CurrencyCode}" IsVisible="{Binding Currency.CanChoose}" />
+                </Grid>
+                <!-- What the typed text was read as: "12.50" and "1.250" then hold no surprises. -->
+                <TextBlock Text="{Binding AmountPreview}" Classes="FieldNote" FontFeatures="+tnum" AutomationProperties.HelpText="AmountPreview"
+                           IsVisible="{Binding AmountPreview, Converter={x:Static c:Is.NotNull}}" />
+                <controls:RateRow DataContext="{Binding Currency}" />
+
+                <TextBlock Text="{l:T Type}" Classes="FieldLabel" Margin="2,12,0,4" />
+                <!-- Two pills, not a drop-down (0.6.0): one tap. Outlined, so the one not chosen still reads as a choice. -->
+                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,12" IsEnabled="{Binding CanChooseType}"
+                            AutomationProperties.Name="Type">
+                    <RadioButton Classes="Pill" GroupName="EntryType" MinWidth="110" IsChecked="{Binding IsExpense}"
+                                 AutomationProperties.Name="Expense">
+                        <TextBlock>
+                            <Run Text="− " FontWeight="Bold" />
+                            <Run Text="{l:T Expense}" />
+                        </TextBlock>
+                    </RadioButton>
+                    <RadioButton Classes="Pill" GroupName="EntryType" MinWidth="110" IsChecked="{Binding IsIncome}"
+                                 AutomationProperties.Name="Income">
+                        <TextBlock>
+                            <Run Text="+ " FontWeight="Bold" />
+                            <Run Text="{l:T Income}" />
+                        </TextBlock>
+                    </RadioButton>
+                </StackPanel>
+
+                <TextBlock Text="{l:T Category}" Classes="FieldLabel" />
+                <!-- New category / New subcategory open their own small dialog. They are left out of the Tab order
+                     (Joshua, 0.6.0): Tab goes from the drop-downs straight on down to the description. -->
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                    <ComboBox Classes="Search" ItemsSource="{Binding AvailableCategories}" SelectedItem="{Binding SelectedCategory}"
+                              Classes.Invalid="{Binding CategoryInvalid}" AutomationProperties.Name="Category">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CategoryChoice">
+                                <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Grid.Column="1" Content="{l:T New category}" Margin="8,0,0,0" Command="{Binding NewCategoryCommand}"
+                            IsTabStop="False" AutomationProperties.Name="New category" />
+                </Grid>
+
+                <!-- Investment and Pension only: money that was already there when the ledger began. -->
+                <StackPanel Margin="0,0,0,12" IsVisible="{Binding ShowsOpeningBalance}">
+                    <ToggleSwitch IsChecked="{Binding IsOpeningBalance}" AutomationProperties.Name="Opening balance"
+                                  OnContent="{l:T This is an opening balance}" OffContent="{l:T This is an opening balance}" />
+                    <TextBlock Classes="FieldNote" Margin="2,3,0,0"
+                               Text="{l:T 'Money you had already put in before you started with Saldo. It counts as paid in, not as spending.'}" />
+                </StackPanel>
+
+                <!-- The only optional field on an entry, except in Debt, where the subcategory is the debt paid. -->
+                <StackPanel Orientation="Horizontal" Margin="2,0,0,4">
+                    <TextBlock Text="{Binding SubcategoryLabel}" Classes="Caption" />
+                    <TextBlock Classes="Caption" Foreground="{DynamicResource InkFaint}" IsVisible="{Binding !IsDebt}">
+                        <TextBlock.Text>
+                            <l:T Key="  ·  optional" />
+                        </TextBlock.Text>
+                    </TextBlock>
+                </StackPanel>
+                <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,12">
+                    <ComboBox Classes="Search" ItemsSource="{Binding AvailableSubcategories}" SelectedItem="{Binding SelectedSubcategory}"
+                              Classes.Invalid="{Binding SubcategoryInvalid}"
+                              AutomationProperties.Name="Subcategory" IsVisible="{Binding HasSubcategories}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SubcategoryChoice">
+                                <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Classes="Caption" Margin="2,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding !HasSubcategories}"
+                               Text="{Binding SubcategoryNote}" AutomationProperties.HelpText="SubcategoryNote" />
+                    <Button Grid.Column="1" Content="{l:T Clear}" Margin="4,0,0,0" Classes="Quiet" Command="{Binding ClearSubcategoryCommand}"
+                            AutomationProperties.Name="Clear subcategory" IsVisible="{Binding HasSubcategories}" />
+                    <Button Grid.Column="2" Content="{l:T New subcategory}" Margin="8,0,0,0" Command="{Binding NewSubcategoryCommand}"
+                            IsTabStop="False" AutomationProperties.Name="New subcategory" />
+                </Grid>
+                <TextBlock Classes="FieldNote" Margin="2,-8,0,12" IsVisible="{Binding IsDebt}" AutomationProperties.HelpText="DebtNote"
+                           Text="{l:T 'An expense here is a repayment: it comes off what you owe on that debt. Money borrowed, such as a loan paid out, is income on it.'}" />
+
+                <TextBlock Text="{l:T Description}" Classes="FieldLabel" />
+                <TextBox Text="{Binding Description}" MaxLength="500" AutomationProperties.Name="Description" Margin="0,0,0,14" />
+
+                <ToggleSwitch IsChecked="{Binding IsOneTimeBigExpense}" IsVisible="{Binding ShowsOneOff}" Margin="0,0,0,16"
+                              OnContent="{l:T One-time big expense}" OffContent="{l:T One-time big expense}"
+                              ToolTip.Tip="{l:T 'A big purchase that will not come back, such as a laptop. Left out of the emergency fund unless you count one-offs there.'}"
+                              AutomationProperties.Name="One-time big expense" />
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

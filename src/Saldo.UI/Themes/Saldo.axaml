@@ -1,0 +1,643 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Saldo.UI.Controls"
+        xmlns:views="using:Saldo.UI.Views">
+
+    <!--
+        The "Soft Cards" look over Avalonia's Fluent controls. Every colour is a DynamicResource from
+        the theme's colour file, so a change of theme recolours everything at once.
+
+        WPF's keyed styles become classes here: Classes="PageTitle" rather than
+        Style="{StaticResource PageTitle}".
+    -->
+
+    <!-- ===================== text ===================== -->
+
+    <Style Selector="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+
+    <Style Selector="TextBlock.PageTitle">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <Style Selector="TextBlock.CardTitle">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="TextBlock.Muted">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+    </Style>
+
+    <Style Selector="TextBlock.Caption">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+    </Style>
+
+    <!-- Tabular figures so columns of money line up. -->
+    <Style Selector="TextBlock.Figure">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+
+    <Style Selector="TextBlock.BigFigure">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+
+    <Style Selector="TextBlock.ErrorText">
+        <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- A big figure is drawn smaller when its card is too narrow for it, never cut off. -->
+    <Style Selector="Viewbox.FigureFit">
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="StretchDirection" Value="DownOnly" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Height" Value="35" />
+        <Setter Property="Margin" Value="0,5,0,0" />
+    </Style>
+
+    <!-- A language's flag: outlined in the theme's line colour, so a white flag still shows on a
+         white card and a black stripe on a black one. -->
+    <Style Selector="controls|FlagIcon">
+        <Setter Property="Outline" Value="{DynamicResource LineStrong}" />
+    </Style>
+
+    <!-- ===================== the adaptive layout ===================== -->
+
+    <!-- A page's frame: roomy on a wide window, tighter on a narrow one, close to the edge on a phone.
+         The shell (Views/ShellView) sets Wide, Medium or Narrow on itself, and Touch on a touch screen. -->
+    <Style Selector="DockPanel.Page">
+        <Setter Property="Margin" Value="28,22,28,0" />
+    </Style>
+    <Style Selector="views|ShellView.Medium DockPanel.Page">
+        <Setter Property="Margin" Value="20,18,20,0" />
+    </Style>
+    <Style Selector="views|ShellView.Narrow DockPanel.Page">
+        <Setter Property="Margin" Value="12,12,12,0" />
+    </Style>
+    <Style Selector="views|ShellView.Narrow TextBlock.PageTitle">
+        <Setter Property="FontSize" Value="22" />
+    </Style>
+    <!-- A phone on its side (Short): the height goes to the page. The title is smaller, the frame
+         tighter, and the line under a page's title that says what the page is for is left out; it
+         is there in portrait and on a taller window. A page's header stays put while the page
+         scrolls, so every line it keeps is a line the page loses. -->
+    <Style Selector="views|ShellView.Short DockPanel.Page">
+        <Setter Property="Margin" Value="20,10,20,0" />
+    </Style>
+    <Style Selector="views|ShellView.Short TextBlock.PageTitle">
+        <Setter Property="FontSize" Value="22" />
+    </Style>
+    <Style Selector="views|ShellView.Short TextBlock.PageIntro">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <Style Selector="ToggleSwitch.FundSwitch">
+        <Setter Property="DockPanel.Dock" Value="Right" />
+    </Style>
+
+    <!-- A phone shows the Ledger's entries as cards rather than a table; so does a phone on its
+         side (Short): a table in a page that scrolls would build every row, and a table in a
+         fixed frame had no height left under the totals (A-H3). -->
+    <Style Selector="views|ShellView.Narrow DataGrid#EntriesGrid, views|ShellView.Short DataGrid#EntriesGrid">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ListBox#EntryCards">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="views|ShellView.Narrow ListBox#EntryCards, views|ShellView.Short ListBox#EntryCards">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <!-- A page that scrolls as one on a phone only (the Ledger): on a wider window it is the page's
+         frame, its table scrolling inside it, and the DataGrid keeps its virtualisation. -->
+    <Style Selector="ScrollViewer.PhoneScroll">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="views|ShellView.Narrow ScrollViewer.PhoneScroll, views|ShellView.Short ScrollViewer.PhoneScroll">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+    <!-- Inside it the cards don't scroll on their own: the page does, and the list (still
+         virtualised) shows the cards in view. -->
+    <Style Selector="views|ShellView.Narrow ListBox#EntryCards, views|ShellView.Short ListBox#EntryCards">
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    </Style>
+
+    <!-- The Ledger's period pills: one row, scrolling sideways when a window is too narrow for it;
+         on a phone they wrap instead, so Lifetime and Custom are never out of sight (W-M1). -->
+    <Style Selector="ScrollViewer.PillScroller">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
+    </Style>
+    <Style Selector="views|ShellView.Narrow ScrollViewer.PillScroller">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ItemsControl.Pills">
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="views|ShellView.Narrow ItemsControl.Pills">
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <WrapPanel />
+            </ItemsPanelTemplate>
+        </Setter>
+    </Style>
+
+    <!-- A custom range's From and To: a fixed width on a wide window, the whole row on a phone,
+         so both fit a 360 wide phone (A-M7). -->
+    <Style Selector="Grid.CustomRange">
+        <Setter Property="Width" Value="390" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="views|ShellView.Narrow Grid.CustomRange">
+        <Setter Property="Width" Value="NaN" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
+    <Style Selector="ListBox#EntryCards ListBoxItem">
+        <Setter Property="Padding" Value="8,10" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+
+    <!-- A table on a wide window, a list of cards on a phone (Investments' holdings and valuations,
+         Debt's debts and balance updates). An element marked WideOnly or NarrowOnly must not set
+         IsVisible itself: a value on the element beats every style. -->
+    <Style Selector="views|ShellView.Narrow :is(Control).WideOnly">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector=":is(Control).NarrowOnly">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="views|ShellView.Narrow :is(Control).NarrowOnly">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <!-- Words for a mouse, and the same for a finger. The rule of WideOnly holds here too: no IsVisible of their own. -->
+    <Style Selector="views|ShellView.Touch :is(Control).PointerOnly">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector=":is(Control).TouchOnly">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="views|ShellView.Touch :is(Control).TouchOnly">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <!-- One row of such a list: a hairline under it, the whole row a target. -->
+    <Style Selector="Border.RowCard">
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="0,10" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!-- A card's title with its buttons: the buttons on the right, or under the title on a phone,
+         so the title is never cut ("Hold…" at 360 wide). -->
+    <Style Selector="WrapPanel.CardActions">
+        <Setter Property="DockPanel.Dock" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="views|ShellView.Narrow WrapPanel.CardActions">
+        <Setter Property="DockPanel.Dock" Value="Bottom" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <!-- Its first button is a quiet one: its words, not its padding, line up with the title. -->
+        <Setter Property="Margin" Value="-9,8,0,0" />
+    </Style>
+    <Style Selector=":is(Control).CardAction">
+        <Setter Property="DockPanel.Dock" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="views|ShellView.Narrow :is(Control).CardAction">
+        <Setter Property="DockPanel.Dock" Value="Bottom" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,10,0,0" />
+    </Style>
+
+    <!-- Targets sized for fingers on a touch screen: 44 points, as the platforms advise. -->
+    <Style Selector="views|ShellView.Touch Button, views|ShellView.Touch TextBox, views|ShellView.Touch ComboBox">
+        <Setter Property="MinHeight" Value="44" />
+    </Style>
+    <Style Selector="views|ShellView.Touch Button.Icon">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+    </Style>
+    <Style Selector="views|ShellView.Touch Button.Chevron">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="views|ShellView.Touch :is(ToggleButton).Pill, views|ShellView.Touch Button.Pill">
+        <Setter Property="MinHeight" Value="40" />
+    </Style>
+    <Style Selector="views|ShellView.Touch DataGrid">
+        <Setter Property="RowHeight" Value="48" />
+    </Style>
+    <Style Selector="views|ShellView.Touch Button.CalendarCell">
+        <Setter Property="MinHeight" Value="0" />
+    </Style>
+
+    <!-- A finger's sideways drag stays with a slider or a chart's readout, however it wanders,
+         instead of turning into the page's scroll (Controls/TouchDrag; a mouse is never affected).
+         A slider keeps every drag that starts on it; a chart keeps one that starts more sideways
+         than upright and leaves an upright one to the page. The Ledger's running total is its
+         PlotHost panel. -->
+    <Style Selector="Slider">
+        <Setter Property="controls:TouchDrag.Kind" Value="All" />
+    </Style>
+    <Style Selector=":is(controls|TimeChart), controls|BarChart, controls|SliceChart, views|LedgerView Panel#PlotHost">
+        <Setter Property="controls:TouchDrag.Kind" Value="Sideways" />
+    </Style>
+
+    <!-- ===================== surfaces ===================== -->
+
+    <Style Selector="Border.Card">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource CardRadius}" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+    </Style>
+
+    <!-- A key named in the Help list ("Ctrl+N"): a small sunken cap, so it reads as a key. -->
+    <Style Selector="Border.KeyCap">
+        <Setter Property="Background" Value="{DynamicResource SurfaceSunken}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="8,2" />
+    </Style>
+
+    <!-- ===================== buttons ===================== -->
+
+    <Style Selector="Button">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
+        <Setter Property="Padding" Value="13,7" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentWash}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentGlow}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Opacity" Value="0.45" />
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+    </Style>
+
+    <Style Selector="Button.Primary">
+        <Setter Property="Background" Value="{DynamicResource Accent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Padding" Value="17,8" />
+    </Style>
+    <Style Selector="Button.Primary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.Primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+    </Style>
+
+    <Style Selector="Button.Quiet">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+        <Setter Property="Padding" Value="9,5" />
+    </Style>
+
+    <!-- A small square button holding one icon: Edit, Delete, a fold arrow. -->
+    <Style Selector="Button.Icon">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!-- The pivot's expand arrow: a real button with room to hit, quiet until pointed at. -->
+    <Style Selector="Button.Chevron">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+        <Setter Property="FontSize" Value="9" />
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0,0,2,0" />
+    </Style>
+
+    <!-- ===================== pills ===================== -->
+
+    <!-- A choice among a few, drawn as a rounded rectangle: the Ledger's periods. -->
+    <!-- A radio button drawn as a pill: the toggle button's look, the radio button's one-of-a-group. -->
+    <!-- A pill with a text of its own inside, such as "− Expense": the TextBlock style above would keep it dark. -->
+    <Style Selector=":is(ToggleButton).Pill:checked TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+    </Style>
+    <Style Selector="RadioButton.Pill">
+        <Setter Property="Theme" Value="{StaticResource {x:Type ToggleButton}}" />
+    </Style>
+    <Style Selector=":is(ToggleButton).Pill">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Margin" Value="0,0,4,0" />
+        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector=":is(ToggleButton).Pill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentWash}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector=":is(ToggleButton).Pill:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Accent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+    </Style>
+
+    <!-- ===================== popups and calendars ===================== -->
+
+    <!-- A soft card that floats: drop-downs of Saldo's own, the calendar. -->
+    <Style Selector="Border.Popup">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BoxShadow" Value="{DynamicResource PopupShadow}" />
+        <Setter Property="Margin" Value="6,2,6,10" />
+    </Style>
+
+    <Style Selector="Button.CalendarCell">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Margin" Value="1" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+    <Style Selector="Button.CalendarCell.Faint">
+        <Setter Property="Foreground" Value="{DynamicResource InkFaint}" />
+    </Style>
+    <Style Selector="Button.CalendarCell.Today">
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.CalendarCell.Chosen">
+        <Setter Property="Background" Value="{DynamicResource Accent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.CalendarCell.Chosen:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+    </Style>
+
+    <!-- A drop-down's list: a soft card in the theme's colours. -->
+    <Style Selector="ComboBox /template/ Border#PopupBorder">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BoxShadow" Value="{DynamicResource PopupShadow}" />
+    </Style>
+    <Style Selector="ComboBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+
+    <!-- ===================== fields ===================== -->
+
+    <!-- Text boxes: the same rounded frame as every field; the accent while typing; the error
+         colour when what is in them cannot be used (Classes.Invalid), said in a line of text too. -->
+    <Style Selector="TextBox">
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}" />
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Ink}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource AccentGlow}" />
+        <Setter Property="SelectionForegroundBrush" Value="{DynamicResource Ink}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <!-- A box of several lines starts its text (and its placeholder) at the top left, like a page,
+         not in the middle (Joshua, 0.6.0, on the bug report). -->
+    <Style Selector="TextBox[AcceptsReturn=True]">
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InkFaint}" />
+    </Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="TextBox:pointerover, TextBox:focus">
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="TextBox.Invalid /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource Danger}" />
+    </Style>
+    <Style Selector="TextBox /template/ TextBlock#PART_PlaceholderText, TextBox /template/ TextBlock#PART_Watermark">
+        <Setter Property="Foreground" Value="{DynamicResource InkFaint}" />
+    </Style>
+
+    <!-- A text box inside a frame of Saldo's own (DateBox): no frame of its own. -->
+    <Style Selector="TextBox.Bare">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="TextBox.Bare:pointerover /template/ Border#PART_BorderElement, TextBox.Bare:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <!-- The frame of a field made of parts (DateBox, CurrencyPicker). -->
+    <Style Selector="Border.Field">
+        <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+    </Style>
+    <Style Selector="Border.Field:pointerover">
+        <Setter Property="BorderBrush" Value="{DynamicResource InkFaint}" />
+    </Style>
+    <Style Selector="Border.Field:focus-within, Border.Field.Open">
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+    </Style>
+    <Style Selector="Border.Field.Invalid">
+        <Setter Property="BorderBrush" Value="{DynamicResource Danger}" />
+    </Style>
+
+    <!-- A field that opens something rather than taking text: the period picker. -->
+    <Style Selector="Button.FieldButton">
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="12,0,4,0" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+    <Style Selector="Button.FieldButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InkFaint}" />
+    </Style>
+    <Style Selector="Button.FieldButton.Open /template/ ContentPresenter#PART_ContentPresenter, Button.FieldButton:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+    </Style>
+
+
+    <Style Selector="ComboBox">
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <!-- A drop-down to search by typing (Controls/TypeToSearch): on with a keyboard, off on a touch
+         screen, where a drop-down never brings the keyboard up. Set here, not on the element, so the
+         Touch class can switch it off. -->
+    <Style Selector="ComboBox.Search">
+        <Setter Property="controls:TypeToSearch.IsEnabled" Value="True" />
+    </Style>
+    <Style Selector="views|ShellView.Touch ComboBox.Search">
+        <Setter Property="controls:TypeToSearch.IsEnabled" Value="False" />
+    </Style>
+    <!-- A choice still to be made (the debt of a payment in Debt, the category): outlined as a text box is. -->
+    <Style Selector="ComboBox.Invalid">
+        <Setter Property="BorderBrush" Value="{DynamicResource Danger}" />
+    </Style>
+    <Style Selector="ComboBox.Invalid:pointerover /template/ Border#Background">
+        <Setter Property="BorderBrush" Value="{DynamicResource Danger}" />
+    </Style>
+
+    <!-- ===================== lists ===================== -->
+
+    <!-- A choice in a list, in the theme's colours rather than Fluent's: washed when pointed at,
+         washed and outlined in the accent when picked. -->
+    <Style Selector="ListBoxItem">
+        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentWash}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentWash}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentWash}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+    </Style>
+    <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentWash}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+
+    <!-- ===================== tables ===================== -->
+
+    <Style Selector="DataGrid">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="GridLinesVisibility" Value="Horizontal" />
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Line}" />
+        <Setter Property="HeadersVisibility" Value="Column" />
+        <Setter Property="RowHeight" Value="38" />
+        <Setter Property="AutoGenerateColumns" Value="False" />
+        <!-- Layout is decided by the app, not dragged about: no resizing or reordering anywhere. -->
+        <Setter Property="CanUserResizeColumns" Value="False" />
+        <Setter Property="CanUserReorderColumns" Value="False" />
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="SelectionMode" Value="Single" />
+        <Setter Property="RowBackground" Value="Transparent" />
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="SeparatorBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="DataGridColumnHeader.Centered">
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="DataGridCell">
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="DataGridCell:current /template/ Grid#FocusVisual">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="{DynamicResource AccentWash}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="{DynamicResource AccentWash}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <!-- A just-saved or restored entry glows for a moment, then fades back to the row's own look. -->
+    <Style Selector="DataGridRow /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Fill" Duration="0:0:1.2" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="DataGridRow.Glow /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="{DynamicResource AccentGlow}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- ===================== scrolling ===================== -->
+
+    <Style Selector="ScrollBar">
+        <Setter Property="AllowAutoHide" Value="True" />
+    </Style>
+</Styles>

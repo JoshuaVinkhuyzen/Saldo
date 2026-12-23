@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             x:Class="Saldo.UI.Views.Dialogs.MessageDialog"
+             x:DataType="vm:MessageViewModel"
+             MaxWidth="460">
+    <!-- A message or a question, in the theme and the language of the rest of the app. -->
+    <Border Classes="Card" Padding="22">
+        <StackPanel>
+            <TextBlock Text="{Binding Title}" Classes="PageTitle" FontSize="21" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,12,0,0" LineHeight="21"
+                       AutomationProperties.HelpText="Message" />
+
+            <WrapPanel HorizontalAlignment="Right" Margin="0,22,0,0" ItemSpacing="8" LineSpacing="8" ItemsAlignment="End">
+                <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}" IsCancel="True"
+                        IsVisible="{Binding HasCancel}" />
+                <Button Content="{Binding ConfirmText}" Classes="Primary" Command="{Binding ConfirmCommand}" IsDefault="True" />
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

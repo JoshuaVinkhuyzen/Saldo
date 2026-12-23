@@ -1,0 +1,307 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:charts="using:Saldo.Presentation.Charts"
+             xmlns:analytics="using:Saldo.Core.Analytics"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             xmlns:controls="using:Saldo.UI.Controls"
+             xmlns:views="using:Saldo.UI.Views"
+             x:Class="Saldo.UI.Views.AnalyticsView"
+             x:DataType="vm:AnalyticsViewModel">
+    <UserControl.Styles>
+        <!-- Year and Group by: on a phone a little narrower, so both fit a 360 wide screen; and they
+             wrap rather than run off the edge in a longer language. -->
+        <Style Selector="ComboBox.Filter">
+            <Setter Property="Width" Value="130" />
+        </Style>
+        <Style Selector="views|ShellView.Narrow ComboBox.Filter">
+            <Setter Property="Width" Value="108" />
+        </Style>
+        <!-- A pie: the donut left of its legend, or above it on a phone. -->
+        <Style Selector="DockPanel.PieGrid > Panel.Donut">
+            <Setter Property="DockPanel.Dock" Value="Left" />
+        </Style>
+        <Style Selector="DockPanel.PieGrid > ItemsControl.Legend">
+            <Setter Property="Margin" Value="20,0,0,0" />
+        </Style>
+        <Style Selector="views|ShellView.Narrow DockPanel.PieGrid > Panel.Donut">
+            <Setter Property="DockPanel.Dock" Value="Top" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="views|ShellView.Narrow DockPanel.PieGrid > ItemsControl.Legend">
+            <Setter Property="Margin" Value="0,16,0,0" />
+        </Style>
+        <Style Selector="TextBlock.GroupByLabel">
+            <Setter Property="Margin" Value="16,0,6,0" />
+        </Style>
+        <Style Selector="views|ShellView.Narrow TextBlock.GroupByLabel">
+            <Setter Property="Margin" Value="12,0,6,0" />
+        </Style>
+        <!-- On a phone Year and Group by have the row to themselves, and wrap when their words are long. -->
+        <Style Selector="views|ShellView.Narrow WrapPanel.Pickers">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <!-- The search: beside Year and Group by on a wider window, the whole width under them on a
+             phone. Its place is set by these styles alone: a value on the element would beat them. -->
+        <Style Selector="TextBox.Search">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="20,0,0,0" />
+            <Setter Property="MinWidth" Value="200" />
+            <Setter Property="MaxWidth" Value="340" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="views|ShellView.Narrow TextBox.Search">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Margin" Value="0,10,0,0" />
+            <Setter Property="MaxWidth" Value="100000" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+    </UserControl.Styles>
+    <UserControl.Resources>
+        <!-- A pie: the donut with its total in the hole, and a legend naming every slice. -->
+        <DataTemplate x:Key="PieCard" x:DataType="vm:PieChartViewModel">
+            <Panel>
+                <!-- Beside the legend on a wider window; above it on a phone, so the names have the
+                     card's width (beside it they were cut to "…"). -->
+                <DockPanel Classes="PieGrid" IsVisible="{Binding HasData}">
+                    <Panel Classes="Donut" Width="170" Height="170">
+                        <controls:DonutChart Slices="{Binding Slices}" GapBrush="{DynamicResource Surface}" />
+                        <TextBlock Text="{Binding Total}" Classes="Figure" FontSize="15" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+                    </Panel>
+                    <ItemsControl Classes="Legend" ItemsSource="{Binding Slices}" VerticalAlignment="Center">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="charts:DonutSlice">
+                                <Grid ColumnDefinitions="Auto,*,Auto,44" Margin="0,3">
+                                    <Ellipse Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,8,0"
+                                             Fill="{Binding Color, Converter={x:Static c:ColorBrushConverter.Instance}}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Amount}" Margin="10,0,0,0" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Percent}" Classes="Caption"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+                <TextBlock Text="{l:T Nothing recorded here.}" Classes="Caption" Foreground="{DynamicResource InkFaint}"
+                           HorizontalAlignment="Center" Margin="0,70" IsVisible="{Binding !HasData}" />
+            </Panel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <DockPanel Classes="Page">
+        <TextBlock DockPanel.Dock="Top" Text="{l:T Analytics}" Classes="PageTitle" Margin="0,0,0,14" />
+
+        <!-- The page's filters: Year, Group by and the search drive the pivot and every chart below it. -->
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14" controls:Guide.Key="analytics.filters">
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                <WrapPanel Classes="Pickers" VerticalAlignment="Center">
+                    <TextBlock Text="{l:T Year}" Classes="Caption" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox Classes="Filter" ItemsSource="{Binding YearOptions}" SelectedItem="{Binding SelectedYearOption}"
+                              AutomationProperties.Name="Year filter">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:YearOption">
+                                <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <!-- All years means one column per year, so the picker only exists for a single year. -->
+                    <StackPanel Orientation="Horizontal" IsVisible="{Binding ShowColumnsPicker}">
+                        <TextBlock Text="{l:T Group by}" Classes="Caption GroupByLabel" VerticalAlignment="Center" />
+                        <ComboBox Classes="Filter" ItemsSource="{Binding ColumnChoices}" SelectedItem="{Binding Columns}"
+                                  AutomationProperties.Name="Group by">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="analytics:TimeGranularity">
+                                    <TextBlock Text="{l:Tr}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                </WrapPanel>
+
+                <!-- Search: words in the entries' descriptions, subcategories and categories. Every figure
+                     on the page then counts only the entries that match (open question 2: it sits with
+                     the page's other filters, and narrows the whole page). -->
+                <TextBox Classes="Search" Text="{Binding SearchText}" PlaceholderText="{l:T Search descriptions and categories}"
+                         AutomationProperties.Name="Search">
+                    <!-- Esc empties it, as the clear button does. -->
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Escape" Command="{Binding ClearSearchCommand}" />
+                    </TextBox.KeyBindings>
+                    <TextBox.InnerLeftContent>
+                        <controls:Icon Data="{x:Static controls:Icons.Search}" Width="15" Height="15" Margin="10,0,0,0"
+                                       Foreground="{DynamicResource InkMuted}" IsHitTestVisible="False" />
+                    </TextBox.InnerLeftContent>
+                    <TextBox.InnerRightContent>
+                        <Button Classes="Icon" Margin="0,0,2,0" Command="{Binding ClearSearchCommand}"
+                                IsVisible="{Binding SearchText, Converter={x:Static c:Is.NotNull}}"
+                                ToolTip.Tip="{l:T Clear the search}" AutomationProperties.Name="Clear search">
+                            <controls:Icon Data="{x:Static controls:Icons.Close}" Width="12" Height="12" />
+                        </Button>
+                    </TextBox.InnerRightContent>
+                </TextBox>
+            </Grid>
+
+            <!-- What the search found, and the way to the entries themselves. -->
+            <WrapPanel Margin="0,8,0,0" IsVisible="{Binding HasMatches}">
+                <TextBlock Text="{Binding MatchSummary}" Classes="Muted" VerticalAlignment="Center" Margin="0,0,10,0"
+                           TextWrapping="Wrap" AutomationProperties.HelpText="SearchMatches" />
+                <Button Classes="Quiet" Content="{l:T Show them in the Ledger}" Command="{Binding ShowMatchesCommand}"
+                        Foreground="{DynamicResource Accent}" Padding="0,4" AutomationProperties.Name="Show matches in the Ledger" />
+            </WrapPanel>
+        </StackPanel>
+
+        <TextBlock DockPanel.Dock="Top" Text="{Binding ErrorMessage}" Classes="ErrorText" Margin="0,0,0,8"
+                   IsVisible="{Binding ErrorMessage, Converter={x:Static c:Is.NotNull}}" />
+
+        <ScrollViewer x:Name="PageScroller" HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Analytics charts">
+            <StackPanel Margin="0,0,0,20">
+                <!-- The pivot. No fixed height: it grows with its rows, and the page scrolls instead. -->
+                <Border Classes="Card" Padding="18,14" controls:Guide.Key="analytics.pivot">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Top" Margin="0,0,0,12" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{l:T Categories over time}" Classes="CardTitle" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{l:T Total}" Classes="Caption" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBlock Text="{Binding GrandTotal}" Classes="Figure" FontWeight="SemiBold"
+                                           AutomationProperties.HelpText="PivotGrandTotal" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Panel x:Name="PivotArea">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Bottom" Classes="Caption PointerOnly" Margin="0,10,0,0" TextWrapping="Wrap"
+                                           Text="{l:T Double-click any cell to see the entries behind it.}" />
+                                <TextBlock DockPanel.Dock="Bottom" Classes="Caption TouchOnly" Margin="0,10,0,0" TextWrapping="Wrap"
+                                           Text="{l:T Double-tap any cell to see the entries behind it.}" />
+                                <!-- Shown when the columns only fit as whole money: above the table, so it
+                                     is in sight with the figures it explains. -->
+                                <TextBlock x:Name="CompactNote" DockPanel.Dock="Top" Classes="Caption" Margin="0,0,0,8"
+                                           TextWrapping="Wrap" IsVisible="False" AutomationProperties.HelpText="PivotCompactNote" />
+                                <!-- With more columns than fit (weeks), the table scrolls sideways. Its
+                                     scroll bar is at the top, where it is in sight; Shift with the wheel
+                                     scrolls sideways too. -->
+                                <ScrollBar x:Name="TopScroll" DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,4"
+                                           AllowAutoHide="False" IsVisible="False"
+                                           AutomationProperties.Name="Scroll the table sideways" />
+                                <Panel>
+                                    <controls:PivotTable x:Name="Pivot" ViewModel="{Binding}"
+                                                         InkBrush="{DynamicResource Ink}" MutedBrush="{DynamicResource InkMuted}"
+                                                         IncomeBrush="{DynamicResource Income}" LineBrush="{DynamicResource Line}"
+                                                         LineStrongBrush="{DynamicResource LineStrong}" HoverBrush="{DynamicResource AccentWash}"
+                                                         SurfaceBrush="{DynamicResource Surface}"
+                                                         AutomationProperties.Name="Pivot" />
+                                    <DataGrid x:Name="PivotGrid" IsVisible="False" ItemsSource="{Binding FlatRows}"
+                                              RowHeight="34" FrozenColumnCount="1"
+                                              VerticalScrollBarVisibility="Disabled"
+                                              AutomationProperties.Name="Pivot" />
+                                </Panel>
+                            </DockPanel>
+                            <TextBlock Text="{Binding EmptyText}" Margin="0,40" Classes="Caption"
+                                       Foreground="{DynamicResource InkFaint}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       IsVisible="{Binding !HasRows}" />
+                        </Panel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Everything below follows the same filters. -->
+                <StackPanel x:Name="ChartsArea" controls:Guide.Key="analytics.charts" IsVisible="{Binding ShowsCharts}">
+                    <!-- Cash flow: the pivot's totals row as bars. -->
+                    <Border Classes="Card" Padding="18,14" Margin="0,14,0,0">
+                        <StackPanel>
+                            <StackPanel Margin="0,0,0,12">
+                                <TextBlock Text="{l:T Cash flow}" Classes="CardTitle" />
+                                <TextBlock Classes="Caption" Margin="0,2,0,0">
+                                    <Run Text="{l:T 'Income minus expense,'}" />
+                                    <Run Text="{Binding ScopeLabel}" /><Run Text="." />
+                                </TextBlock>
+                            </StackPanel>
+                            <controls:BarChart Bars="{Binding CashFlow.Bars}" Ticks="{Binding CashFlow.Ticks}" GridBrush="{DynamicResource Line}" PlotHeight="150" MaxBarWidth="36" BarRadius="3" ShowLabels="True"
+                                               UpBrush="{DynamicResource Income}" DownBrush="{DynamicResource Expense}"
+                                               LineBrush="{DynamicResource LineStrong}" LabelBrush="{DynamicResource InkMuted}"
+                                               HoverBrush="{DynamicResource AccentWash}"
+                                               AutomationProperties.Name="Cash flow chart"
+                                               IsVisible="{Binding CashFlow.HasData}" />
+                            <TextBlock Text="{l:T 'Nothing recorded, so there is nothing to chart.'}" Classes="Caption"
+                                       Foreground="{DynamicResource InkFaint}" HorizontalAlignment="Center" Margin="0,40"
+                                       IsVisible="{Binding !CashFlow.HasData}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Where the money went, and where it came from. -->
+                    <controls:CardRow MinItemWidth="340" Margin="0,14,0,0">
+                        <Border Classes="Card" Padding="18,14">
+                            <StackPanel>
+                                <TextBlock Text="{l:T Expenses by category}" Classes="CardTitle" />
+                                <TextBlock Text="{Binding YearLabel}" Classes="Caption" Margin="0,2,0,12" />
+                                <ContentControl Content="{Binding ExpensePie}" ContentTemplate="{StaticResource PieCard}"
+                                                AutomationProperties.Name="Expenses by category" Focusable="False" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="Card" Padding="18,14">
+                            <StackPanel>
+                                <TextBlock Text="{l:T Income by category}" Classes="CardTitle" />
+                                <TextBlock Text="{Binding YearLabel}" Classes="Caption" Margin="0,2,0,12" />
+                                <ContentControl Content="{Binding IncomePie}" ContentTemplate="{StaticResource PieCard}"
+                                                AutomationProperties.Name="Income by category" Focusable="False" />
+                            </StackPanel>
+                        </Border>
+                    </controls:CardRow>
+
+                    <!-- One small chart per category, biggest first, each on its own scale. -->
+                    <StackPanel Margin="2,22,0,10">
+                        <TextBlock Text="{l:T Per category}" Classes="CardTitle" />
+                        <TextBlock Classes="Caption" Margin="0,2,0,0">
+                            <Run Text="{l:T 'Net per period, each on its own scale.'}" />
+                            <Run Text="{Binding ScopeLabel}" />
+                        </TextBlock>
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding CategoryCharts}" AutomationProperties.Name="Per category charts">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <controls:CardRow MinItemWidth="250" Spacing="10" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CategoryChartViewModel">
+                                <Border Classes="Card" Padding="14,12">
+                                    <StackPanel>
+                                        <!-- The total always shows in full; a long name gives way and ends in "…" -->
+                                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+                                            <Ellipse Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                     Fill="{Binding Color, Converter={x:Static c:ColorBrushConverter.Instance}}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Total}" Margin="10,0,0,0" Foreground="{DynamicResource InkMuted}" />
+                                        </Grid>
+                                        <!-- In the category's own colour, both ways; its name is above it. -->
+                                        <controls:BarChart Bars="{Binding Chart.Bars}" Ticks="{Binding Chart.Ticks}" GridBrush="{DynamicResource Line}"
+                                                           LabelBrush="{DynamicResource InkMuted}" PlotHeight="90" MaxBarWidth="24" BarRadius="2"
+                                                           UpBrush="{Binding Color, Converter={x:Static c:ColorBrushConverter.Instance}}"
+                                                           DownBrush="{Binding Color, Converter={x:Static c:ColorBrushConverter.Instance}}"
+                                                           LineBrush="{DynamicResource LineStrong}" HoverBrush="{DynamicResource AccentWash}"
+                                                           AutomationProperties.Name="{Binding Name}" />
+                                        <Panel Margin="0,6,0,0">
+                                            <!-- A single bar stands in the middle, so its label goes there too. -->
+                                            <TextBlock Text="{Binding FirstLabel}" Classes="Caption" FontSize="10" HorizontalAlignment="Left"
+                                                       IsVisible="{Binding !IsSingle}" />
+                                            <TextBlock Text="{Binding FirstLabel}" Classes="Caption" FontSize="10" HorizontalAlignment="Center"
+                                                       IsVisible="{Binding IsSingle}" />
+                                            <TextBlock Text="{Binding LastLabel}" Classes="Caption" FontSize="10" HorizontalAlignment="Right" />
+                                        </Panel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

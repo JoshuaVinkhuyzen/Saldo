@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:controls="using:Saldo.UI.Controls"
+             x:Class="Saldo.UI.Views.Dialogs.GuideChooserDialog"
+             x:DataType="vm:GuideChooserViewModel"
+             Width="460">
+    <UserControl.Styles>
+        <Style Selector="Button.Choice">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="CornerRadius" Value="{StaticResource ControlRadius}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="Card" Padding="24,20">
+        <StackPanel>
+            <TextBlock Text="{l:T What do you need help with?}" Classes="PageTitle" FontSize="21" />
+            <TextBlock Text="{l:T Pick a page and Saldo takes you there and walks you through it.}" Classes="Muted" Margin="0,4,0,14" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{x:Static vm:GuideChooserViewModel.Choices}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GuideChoice">
+                        <Button Classes="Choice" AutomationProperties.Name="{Binding Title}" CommandParameter="{Binding}"
+                                Command="{Binding $parent[UserControl].((vm:GuideChooserViewModel)DataContext).ChooseCommand}">
+                            <DockPanel>
+                                <controls:Icon DockPanel.Dock="Right" Data="{x:Static controls:Icons.ChevronRight}" Width="14" Height="14" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource InkMuted}" />
+                                <StackPanel>
+                                    <TextBlock Text="{l:Tr Title}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{l:Tr Description}" Classes="Caption" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Content="{l:T Cancel}" HorizontalAlignment="Right" Margin="0,6,0,0" Command="{Binding CancelCommand}" IsCancel="True"
+                    AutomationProperties.Name="Cancel" />
+        </StackPanel>
+    </Border>
+</UserControl>

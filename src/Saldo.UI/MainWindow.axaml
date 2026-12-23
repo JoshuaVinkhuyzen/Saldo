@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Saldo.UI.MainWindow"
+        Title="Saldo"
+        Icon="avares://Saldo.UI/Assets/Saldo.ico"
+        Width="1320" Height="820" MinWidth="360" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Ground}">
+    <!-- The desktop's window. Its content is the shell, which a phone shows without a window. It
+         can be made as narrow as a phone: the layout adapts (Views/ShellView). -->
+</Window>

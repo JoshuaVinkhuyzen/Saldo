@@ -1,0 +1,380 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             xmlns:controls="using:Saldo.UI.Controls"
+             x:Class="Saldo.UI.Views.DebtView"
+             x:DataType="vm:DebtViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.FieldLabel">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+            <Setter Property="Margin" Value="2,0,0,4" />
+        </Style>
+        <!-- What is still owed reads in the expense colour, never the income one; paid off, in ink. The words say it too. -->
+        <Style Selector="TextBlock.Owed">
+            <Setter Property="Foreground" Value="{DynamicResource Expense}" />
+        </Style>
+        <Style Selector="TextBlock.Owed.PaidOff">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+        </Style>
+        <Style Selector="Line.Legend">
+            <Setter Property="StartPoint" Value="0,0" />
+            <Setter Property="EndPoint" Value="22,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Stroke" Value="{DynamicResource Expense}" />
+        </Style>
+        <Style Selector="Border.Tag">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSunken}" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="7,1" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <DockPanel Classes="Page">
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                <TextBlock Text="{l:T Debt}" Classes="PageTitle" />
+                <TextBlock Classes="Muted PageIntro" Margin="0,3,0,0" TextWrapping="Wrap"
+                           Text="{l:T 'What you owe, what you have repaid, and when it is paid off. Each loan or card is a debt of its own.'}" />
+            </StackPanel>
+
+            <!-- All debts, or one. -->
+            <ItemsControl DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="0,0,0,10" ItemsSource="{Binding Scopes}"
+                          AutomationProperties.Name="Debts shown" controls:Guide.Key="debt.scope" IsVisible="{Binding HasDebts}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ScopeOption">
+                        <RadioButton Classes="Pill" GroupName="DebtScope" Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,0,0,4" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock DockPanel.Dock="Top" Text="{Binding ErrorMessage}" Classes="ErrorText" Margin="0,0,0,8"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static c:Is.NotNull}}" />
+
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="0,0,0,20">
+                    <!-- Entries in Debt with no debt chosen (from before 0.3.0): shown with or without debts. -->
+                    <StackPanel Margin="0,0,0,12" IsVisible="{Binding UnassignedNote, Converter={x:Static c:Is.NotNull}}">
+                        <TextBlock Text="{Binding UnassignedNote}" Classes="ErrorText" TextWrapping="Wrap" AutomationProperties.HelpText="UnassignedNote" />
+                        <Button Content="{l:T Open them in the Ledger}" Classes="Quiet" HorizontalAlignment="Left" Margin="0,4,0,0"
+                                Command="{Binding OpenUnassignedCommand}" AutomationProperties.Name="Open unassigned entries" />
+                    </StackPanel>
+
+                    <!-- No debts yet: how to begin, and how repayments work. -->
+                    <Border Classes="Card" Padding="22,20" IsVisible="{Binding !HasDebts}" AutomationProperties.Name="No debts yet"
+                            controls:Guide.Key="debt.scope">
+                        <StackPanel>
+                            <TextBlock Text="{l:T No debts yet}" Classes="CardTitle" />
+                            <TextBlock Classes="Caption" Margin="0,4,0,0" TextWrapping="Wrap">
+                                <TextBlock.Text>
+                                    <l:T Key="Add each debt you are paying off: a student loan, a car loan, a mortgage. Saldo asks what you owe and since when, and the loan's yearly rate." />
+                                </TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock Text="{Binding RepaymentHowTo}" Classes="Caption" Margin="0,8,0,16" TextWrapping="Wrap" />
+                            <Button Content="{l:T + Add debt}" Classes="Primary" HorizontalAlignment="Left"
+                                    Command="{Binding AddDebtCommand}" AutomationProperties.Name="Add debt" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel IsVisible="{Binding HasDebts}">
+
+                        <!-- The figures. One too long for its card is drawn smaller, never cut off. -->
+                        <controls:CardRow MinItemWidth="180" controls:Guide.Key="debt.figures">
+                            <Border Classes="Card" Padding="20,16">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T Owed now}" Classes="Caption" />
+                                    <Viewbox Classes="FigureFit" Margin="0,6,0,4">
+                                        <controls:SplitFlapText Classes="BigFigure Owed" Classes.PaidOff="{Binding IsPaidOff}"
+                                                                Value="{Binding OwedText}" AutomationProperties.HelpText="OwedValue" />
+                                    </Viewbox>
+                                    <TextBlock Text="{Binding OwedNote}" Classes="Caption" TextWrapping="Wrap" AutomationProperties.HelpText="OwedNote" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="Card" Padding="20,16">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T Repaid}" Classes="Caption" />
+                                    <Viewbox Classes="FigureFit" Margin="0,6,0,4">
+                                        <controls:SplitFlapText Classes="BigFigure" Value="{Binding RepaidText}" AutomationProperties.HelpText="RepaidValue" />
+                                    </Viewbox>
+                                    <TextBlock Text="{Binding RepaidNote}" Classes="Caption" TextWrapping="Wrap" AutomationProperties.HelpText="RepaidNote" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="Card" Padding="20,16">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T Cost so far}" Classes="Caption" />
+                                    <Viewbox Classes="FigureFit" Margin="0,6,0,4">
+                                        <controls:SplitFlapText Classes="BigFigure" Value="{Binding CostText}" AutomationProperties.HelpText="CostValue" />
+                                    </Viewbox>
+                                    <TextBlock Text="{Binding CostNote}" Classes="Caption" TextWrapping="Wrap" AutomationProperties.HelpText="CostNote" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="Card" Padding="20,16">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T Paid off by}" Classes="Caption" />
+                                    <Viewbox Classes="FigureFit" Margin="0,6,0,4">
+                                        <controls:SplitFlapText Classes="BigFigure" Value="{Binding PayoffText}" AutomationProperties.HelpText="PayoffValue" />
+                                    </Viewbox>
+                                    <TextBlock Text="{Binding PayoffNote}" Classes="Caption" TextWrapping="Wrap" AutomationProperties.HelpText="PayoffNote" />
+                                </StackPanel>
+                            </Border>
+                        </controls:CardRow>
+
+                        <!-- What is owed, falling: the past, then the estimate. -->
+                        <Border Classes="Card" Padding="22,18" Margin="0,14,0,0" controls:Guide.Key="debt.chart">
+                            <StackPanel>
+                                <TextBlock Text="{l:T What is owed over time}" Classes="CardTitle" />
+                                <TextBlock Classes="Caption" Margin="0,2,0,14" TextWrapping="Wrap">
+                                    <TextBlock.Text>
+                                        <l:T Key="Up to today from your balance updates and repayments; after today, an estimate at the loan's rate. An estimate, not a promise: rates and repayments change." />
+                                    </TextBlock.Text>
+                                </TextBlock>
+
+                                <WrapPanel Margin="0,0,0,8">
+                                    <StackPanel Margin="0,0,16,8">
+                                        <TextBlock Text="{l:T Repaying per month}" Classes="FieldLabel" />
+                                        <TextBox Width="130" Text="{Binding RepaymentText}" PlaceholderText="{Binding AmountHint}"
+                                                 IsEnabled="{Binding CanTryRepayments}" Classes.Invalid="{Binding RepaymentInvalid}"
+                                                 AutomationProperties.Name="Repaying per month" TextInputOptions.ContentType="Number" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,0,8" IsVisible="{Binding CanTryRepayments}">
+                                        <TextBlock Text="{l:T What if you paid more a month}" Classes="FieldLabel" />
+                                        <TextBox Width="130" Text="{Binding ExtraText}" PlaceholderText="{Binding AmountHint}"
+                                                 Classes.Invalid="{Binding ExtraInvalid}"
+                                                 AutomationProperties.Name="Paying more per month" TextInputOptions.ContentType="Number" />
+                                    </StackPanel>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding RepaymentHint}" Classes="Caption" Margin="0,-4,0,8" TextWrapping="Wrap" AutomationProperties.HelpText="RepaymentHint" />
+                                <TextBlock Text="{Binding RateNote}" Classes="Caption" Margin="0,0,0,8" TextWrapping="Wrap"
+                                           AutomationProperties.HelpText="RateNote" IsVisible="{Binding RateNote, Converter={x:Static c:Is.NotNull}}" />
+                                <TextBlock Text="{Binding ProjectionError}" Classes="ErrorText" Margin="0,0,0,8"
+                                           AutomationProperties.HelpText="ProjectionError" IsVisible="{Binding ProjectionError, Converter={x:Static c:Is.NotNull}}" />
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <RadioButton Classes="Pill" GroupName="DebtChartSpan" Content="{l:T With the estimate}" IsChecked="{Binding ShowForecast}" />
+                                    <RadioButton Classes="Pill" GroupName="DebtChartSpan" Content="{l:T History only}" IsChecked="{Binding HistoryOnly}" />
+                                </StackPanel>
+
+                                <Panel Height="330">
+                                    <controls:DebtChart Data="{Binding Chart}" AutomationProperties.Name="Debt chart" IsVisible="{Binding HasChart}" />
+                                    <TextBlock Text="{l:T 'No balance updates yet, so there is nothing to draw.'}" Classes="Caption"
+                                               Foreground="{DynamicResource InkFaint}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               IsVisible="{Binding !HasChart}" />
+                                </Panel>
+
+                                <!-- Legend: every line named, told apart by dash as well as colour. -->
+                                <WrapPanel Margin="0,14,0,0">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,24,6">
+                                        <Line Classes="Legend" StrokeThickness="2.5" />
+                                        <TextBlock Text="{l:T Owed}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,24,6" IsVisible="{Binding CurrentLineName, Converter={x:Static c:Is.NotNull}}">
+                                        <Line Classes="Legend" StrokeThickness="2" StrokeDashArray="2.5,1.5" />
+                                        <TextBlock Text="{Binding CurrentLineName}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,24,6" IsVisible="{Binding ExtraLineName, Converter={x:Static c:Is.NotNull}}">
+                                        <Line Classes="Legend" Stroke="{DynamicResource Accent}" StrokeThickness="2.5" StrokeDashArray="0.6,1.2" />
+                                        <TextBlock Text="{Binding ExtraLineName}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </WrapPanel>
+
+                                <TextBlock Text="{Binding PayoffHeadline}" Classes="CardTitle" FontSize="15" Margin="0,12,0,2" TextWrapping="Wrap"
+                                           AutomationProperties.HelpText="PayoffHeadline" />
+                                <TextBlock Text="{Binding PayoffDetail}" Classes="Caption" TextWrapping="Wrap" AutomationProperties.HelpText="PayoffDetail" />
+                                <TextBlock Text="{Binding ExtraHeadline}" Classes="CardTitle" FontSize="15" Margin="0,12,0,2" TextWrapping="Wrap"
+                                           AutomationProperties.HelpText="ExtraHeadline" IsVisible="{Binding ExtraHeadline, Converter={x:Static c:Is.NotNull}}" />
+                                <TextBlock Text="{Binding ExtraDetail}" Classes="Caption" TextWrapping="Wrap"
+                                           AutomationProperties.HelpText="ExtraDetail" IsVisible="{Binding ExtraDetail, Converter={x:Static c:Is.NotNull}}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- The debts: each loan or card on its own. -->
+                        <Border Classes="Card" Padding="22,18" Margin="0,14,0,0">
+                            <StackPanel>
+                                <DockPanel>
+                                    <WrapPanel Classes="CardActions">
+                                        <Button Content="{l:T Rename or remove}" Classes="Quiet" Margin="0,0,6,0" Command="{Binding ManageDebtsCommand}"
+                                                ToolTip.Tip="{l:T 'Debts are subcategories of Debt: Settings, Categories'}" />
+                                        <Button Content="{l:T + Add debt}" Command="{Binding AddDebtCommand}" AutomationProperties.Name="Add debt" />
+                                    </WrapPanel>
+                                    <TextBlock Text="{l:T Debts}" Classes="CardTitle" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding RepaymentHowTo}" Classes="Caption" Margin="0,2,0,12" TextWrapping="Wrap"
+                                           AutomationProperties.HelpText="RepaymentHowTo" />
+                                <Grid Classes="WideOnly" ColumnDefinitions="2*,*,*,*,Auto" Margin="0,0,0,6">
+                                    <TextBlock Text="{l:T DEBT}" Classes="Caption" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{l:T OWED}" Classes="Caption" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                    <TextBlock Grid.Column="2" Text="{l:T REPAID}" Classes="Caption" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                    <TextBlock Grid.Column="3" Text="{l:T COST SO FAR}" Classes="Caption" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                    <Border Grid.Column="4" Width="40" />
+                                </Grid>
+                                <Rectangle Height="1" Fill="{DynamicResource LineStrong}" />
+                                <!-- A phone: each debt as a card, what is owed on the right, repaid and cost under the name. -->
+                                <ItemsControl Classes="NarrowOnly" ItemsSource="{Binding DebtRows}" AutomationProperties.Name="Debt cards">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DebtRow">
+                                            <Border Classes="RowCard">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                        <Border Classes="Tag" IsVisible="{Binding IsPaidOff}">
+                                                            <TextBlock Text="{Binding Status}" Classes="Caption" FontWeight="SemiBold" />
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Owed}" Classes="Figure Owed" Classes.PaidOff="{Binding IsPaidOff}"
+                                                               FontWeight="SemiBold" Margin="10,0,0,0" HorizontalAlignment="Right" />
+                                                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="Caption" TextWrapping="Wrap" Margin="0,2,0,0">
+                                                        <Run Text="{Binding Rate}" /><Run Text=" · " /><Run Text="{l:T updated}" /><Run Text=" " /><Run Text="{Binding LastUpdated}" />
+                                                    </TextBlock>
+                                                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="Caption" TextWrapping="Wrap" Margin="0,2,0,0">
+                                                        <Run Text="{l:T Repaid}" /><Run Text=" " /><Run Text="{Binding Repaid}" /><Run Text=" · " /><Run Text="{l:T Cost so far}" /><Run Text=" " /><Run Text="{Binding Cost}" />
+                                                    </TextBlock>
+                                                    <TextBlock Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding Note}" Classes="Caption" Foreground="{DynamicResource InkFaint}"
+                                                               TextWrapping="Wrap" Margin="0,1,0,0" IsVisible="{Binding HasNote}" />
+                                                    <Button Grid.Column="2" Grid.RowSpan="3" Classes="Icon" Margin="6,0,0,0" VerticalAlignment="Center"
+                                                            ToolTip.Tip="{l:T Change the name or rate}" AutomationProperties.Name="Edit debt"
+                                                            Command="{Binding $parent[UserControl].((vm:DebtViewModel)DataContext).EditDebtCommand}"
+                                                            CommandParameter="{Binding}"><controls:Icon Data="{x:Static controls:Icons.Edit}" /></Button>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <ItemsControl Classes="WideOnly" ItemsSource="{Binding DebtRows}" AutomationProperties.Name="Debt list">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DebtRow">
+                                            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,9">
+                                                <Grid ColumnDefinitions="2*,*,*,*,Auto">
+                                                    <StackPanel>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                            <Border Classes="Tag" IsVisible="{Binding IsPaidOff}">
+                                                                <TextBlock Text="{Binding Status}" Classes="Caption" FontWeight="SemiBold" />
+                                                            </Border>
+                                                        </StackPanel>
+                                                        <TextBlock Classes="Caption" TextWrapping="Wrap">
+                                                            <Run Text="{Binding Rate}" /><Run Text=" · " /><Run Text="{l:T updated}" /><Run Text=" " /><Run Text="{Binding LastUpdated}" />
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding Note}" Classes="Caption" Foreground="{DynamicResource InkFaint}"
+                                                                   TextWrapping="Wrap" Margin="0,1,10,0" IsVisible="{Binding HasNote}" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Owed}" Classes="Figure Owed" Classes.PaidOff="{Binding IsPaidOff}"
+                                                               FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Repaid}" Classes="Figure" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="3" Text="{Binding Cost}" Classes="Figure" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="4" Classes="Icon" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                            ToolTip.Tip="{l:T Change the name or rate}" AutomationProperties.Name="Edit debt"
+                                                            Command="{Binding $parent[UserControl].((vm:DebtViewModel)DataContext).EditDebtCommand}"
+                                                            CommandParameter="{Binding}"><controls:Icon Data="{x:Static controls:Icons.Edit}" /></Button>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Balance updates: what the lender says is owed on a date. -->
+                        <Border Classes="Card" Padding="22,18" Margin="0,14,0,0" controls:Guide.Key="debt.balances">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <Button Content="{l:T + Add balance update}" Classes="Primary CardAction"
+                                            Command="{Binding AddBalanceCommand}" AutomationProperties.Name="+ Add balance update" />
+                                    <StackPanel>
+                                        <TextBlock Text="{l:T Balance updates}" Classes="CardTitle" />
+                                        <TextBlock Text="{l:T 'What the lender says you owe on a date, from a statement: this is how interest and fees reach Saldo. Newest first; double-click one to change it.'}"
+                                                   Classes="Caption WideOnly" Margin="0,2,12,0" TextWrapping="Wrap" />
+                                        <TextBlock Text="{l:T 'What the lender says you owe on a date, from a statement: this is how interest and fees reach Saldo. Newest first; tap one to change it.'}"
+                                                   Classes="Caption NarrowOnly" Margin="0,2,12,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <TextBlock Text="{Binding BalanceCountText}" Classes="Caption" Margin="0,0,0,8" AutomationProperties.HelpText="BalanceCount" />
+                                <Panel>
+                                    <!-- A phone: each update as a card naming its debt, so two on one date are
+                                         told apart (A-M4). A tap opens it; the page scrolls, not the list. -->
+                                    <ItemsControl Classes="NarrowOnly" ItemsSource="{Binding Balances}" AutomationProperties.Name="Balance update cards">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <VirtualizingStackPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:BalanceRow">
+                                                <Border Classes="RowCard" Tapped="BalanceCard_Tapped">
+                                                    <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+                                                        <TextBlock Text="{Binding Debt}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Grid.Row="1" Classes="Caption" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+                                                            <Run Text="{Binding DateText}" /><Run Text="  " /><Run Text="{Binding Note}" />
+                                                        </TextBlock>
+                                                        <TextBlock Grid.Column="1" Grid.RowSpan="2" Text="{Binding OwedText}" Classes="Figure" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                                        <Button Grid.Column="2" Grid.RowSpan="2" Classes="Icon" Margin="4,0,0,0" ToolTip.Tip="{l:T Delete}" AutomationProperties.Name="Delete balance update"
+                                                                Command="{Binding $parent[UserControl].((vm:DebtViewModel)DataContext).DeleteBalanceCommand}"
+                                                                CommandParameter="{Binding}"><controls:Icon Data="{x:Static controls:Icons.Delete}" /></Button>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <DataGrid x:Name="BalanceGrid" Classes="WideOnly" ItemsSource="{Binding Balances}" MaxHeight="360" CanUserSortColumns="True"
+                                              DoubleTapped="BalanceGrid_DoubleTapped" AutomationProperties.Name="Balance updates">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{l:T DATE}" Binding="{Binding DateText}" SortMemberPath="Date" Width="120" />
+                                            <DataGridTextColumn Header="{l:T DEBT}" Binding="{Binding Debt}" Width="2*" />
+                                            <DataGridTextColumn Header="{l:T OWED}" Binding="{Binding OwedText}" SortMemberPath="Owed" Width="140" />
+                                            <DataGridTemplateColumn Header="{l:T NOTE}" Width="3*">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate x:DataType="vm:BalanceRow">
+                                                        <TextBlock Text="{Binding Note}" ToolTip.Tip="{Binding Note}" TextTrimming="CharacterEllipsis"
+                                                                   VerticalAlignment="Center" FontSize="13" />
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="76" CanUserSort="False">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate x:DataType="vm:BalanceRow">
+                                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                            <Button Classes="Icon" ToolTip.Tip="{l:T Edit}" AutomationProperties.Name="Edit balance update"
+                                                                    Command="{Binding $parent[UserControl].((vm:DebtViewModel)DataContext).EditBalanceCommand}"
+                                                                    CommandParameter="{Binding}"><controls:Icon Data="{x:Static controls:Icons.Edit}" /></Button>
+                                                            <Button Classes="Icon" ToolTip.Tip="{l:T Delete}" AutomationProperties.Name="Delete balance update"
+                                                                    Command="{Binding $parent[UserControl].((vm:DebtViewModel)DataContext).DeleteBalanceCommand}"
+                                                                    CommandParameter="{Binding}"><controls:Icon Data="{x:Static controls:Icons.Delete}" /></Button>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <TextBlock Text="{l:T No balance updates to show.}" IsVisible="{Binding !HasBalances}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" Classes="Caption" IsHitTestVisible="False" Margin="0,30" />
+                                </Panel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- Undo after adding a debt, or adding, changing or deleting a balance update. -->
+        <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,28"
+                Background="{DynamicResource Ink}" CornerRadius="{StaticResource ControlRadius}" Padding="16,8,8,8"
+                BoxShadow="{DynamicResource PopupShadow}" AutomationProperties.Name="Undo debt change" IsVisible="{Binding ShowUndo}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding UndoMessage}" Foreground="{DynamicResource Ground}" VerticalAlignment="Center"
+                           MaxWidth="520" TextTrimming="CharacterEllipsis" AutomationProperties.HelpText="UndoMessage" />
+                <Button Content="{l:T Undo}" Margin="14,0,0,0" Padding="12,4" MinHeight="28" Command="{Binding UndoCommand}" AutomationProperties.Name="Undo" ToolTip.Tip="{l:T 'Undo (Ctrl+Z)'}" />
+                <Button Classes="Icon" Margin="4,0,0,0" Foreground="{DynamicResource InkFaint}"
+                        Command="{Binding DismissUndoCommand}" AutomationProperties.Name="Dismiss" ToolTip.Tip="{l:T Dismiss}"><controls:Icon Data="{x:Static controls:Icons.Close}" Width="12" Height="12" /></Button>
+            </StackPanel>
+        </Border>
+    </Panel>
+</UserControl>

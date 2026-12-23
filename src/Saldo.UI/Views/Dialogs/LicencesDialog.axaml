@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             x:Class="Saldo.UI.Views.Dialogs.LicencesDialog"
+             x:DataType="vm:LicencesViewModel"
+             Width="640">
+    <!-- Settings, Help, Licences: Saldo's own, the GPL's full text, and those of the font and libraries. -->
+    <Border Classes="Card" Padding="22">
+        <StackPanel>
+            <TextBlock Text="{l:T Licences}" Classes="PageTitle" FontSize="21" TextWrapping="Wrap" />
+            <WrapPanel Margin="0,12,0,0">
+                <RadioButton Classes="Pill" GroupName="Licence" Content="Saldo" AutomationProperties.Name="Saldo"
+                             IsChecked="{Binding Shown, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Saldo}" />
+                <RadioButton Classes="Pill" GroupName="Licence" Content="GPL 3.0" AutomationProperties.Name="GPL 3.0"
+                             IsChecked="{Binding Shown, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Gpl}" />
+                <RadioButton Classes="Pill" GroupName="Licence" Content="{l:T Font and libraries}" AutomationProperties.Name="Font and libraries"
+                             IsChecked="{Binding Shown, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=ThirdParty}" />
+            </WrapPanel>
+            <ScrollViewer x:Name="Scroller" Height="380" Margin="0,14,0,0">
+                <ItemsControl ItemsSource="{Binding Paragraphs}" AutomationProperties.Name="Licence text" Margin="0,0,14,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <Button Content="{l:T Close}" Classes="Primary" HorizontalAlignment="Right" Margin="0,20,0,0" Command="{Binding CloseCommand}" IsCancel="True"
+                    AutomationProperties.Name="Close" />
+        </StackPanel>
+    </Border>
+</UserControl>

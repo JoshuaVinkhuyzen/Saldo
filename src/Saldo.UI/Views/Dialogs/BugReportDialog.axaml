@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             x:Class="Saldo.UI.Views.Dialogs.BugReportDialog"
+             x:DataType="vm:BugReportViewModel"
+             Width="520">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.FieldLabel">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+            <Setter Property="Margin" Value="2,12,0,4" />
+        </Style>
+        <Style Selector="TextBox.Long">
+            <Setter Property="AcceptsReturn" Value="True" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="MinHeight" Value="72" />
+            <Setter Property="MaxHeight" Value="160" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- Report a bug (0.6.0): Send files it as a GitHub issue through Saldo's relay, or keeps it on
+         this device while offline; Open on GitHub fills in GitHub's "New issue" page in the browser
+         instead (the only way when Saldo has no relay). -->
+    <Border Classes="Card" Padding="22">
+        <Panel>
+            <StackPanel IsVisible="{Binding IsEditing}">
+                <TextBlock Text="{l:T Report a bug}" Classes="PageTitle" FontSize="21" Margin="0,0,0,6" />
+                <TextBlock Classes="Caption" TextWrapping="Wrap" Text="{Binding Intro}" />
+                <TextBlock Text="{Binding ErrorMessage}" Classes="ErrorText" Margin="0,10,0,0" TextWrapping="Wrap"
+                           AutomationProperties.HelpText="BugReportError"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static c:Is.NotNull}}" />
+
+                <TextBlock Text="{l:T Title}" Classes="FieldLabel" />
+                <TextBox x:Name="TitleBox" Text="{Binding Title}" MaxLength="200" AutomationProperties.Name="Title"
+                         PlaceholderText="{l:T 'In a few words: the filter forgets the year'}" />
+
+                <TextBlock Text="{l:T What happened}" Classes="FieldLabel" />
+                <TextBox Text="{Binding WhatHappened}" Classes="Long" AutomationProperties.Name="What happened" />
+
+                <TextBlock Text="{l:T 'Steps to make it happen again (if you know them)'}" Classes="FieldLabel" />
+                <TextBox Text="{Binding Steps}" Classes="Long" AutomationProperties.Name="Steps" />
+
+                <TextBlock Text="{l:T What you expected}" Classes="FieldLabel" />
+                <TextBox Text="{Binding Expected}" Classes="Long" AutomationProperties.Name="What you expected" />
+
+                <CheckBox IsChecked="{Binding IncludeLog}" Margin="0,14,0,0" AutomationProperties.Name="Add the last lines of the log">
+                    <TextBlock Text="{l:T 'Add the last lines of Saldo’s log. It holds no amounts or names from your ledger.'}" TextWrapping="Wrap" />
+                </CheckBox>
+                <TextBlock Classes="Caption" Margin="2,10,0,0" TextWrapping="Wrap" FontSize="12"
+                           Text="{Binding AboutText}" AutomationProperties.HelpText="BugReportAbout" />
+
+                <TextBlock Text="{l:T Sending…}" Classes="Caption" HorizontalAlignment="Right" Margin="0,14,0,0"
+                           IsVisible="{Binding IsSending}" AutomationProperties.HelpText="BugReportSending" />
+                <!-- With a relay, Send is the main button and GitHub's page the way round it. -->
+                <WrapPanel HorizontalAlignment="Right" Margin="0,20,0,0" IsVisible="{Binding CanSendFromSaldo}">
+                    <Button Content="{l:T Cancel}" Command="{Binding CancelCommand}" IsCancel="True" Margin="0,0,8,8" AutomationProperties.Name="Cancel" />
+                    <Button Content="{l:T Open on GitHub}" Command="{Binding OpenOnGitHubCommand}" Margin="0,0,8,8" AutomationProperties.Name="Open on GitHub" />
+                    <Button Content="{l:T Send}" Classes="Primary" Command="{Binding SendCommand}" Margin="0,0,0,8" AutomationProperties.Name="Send" />
+                </WrapPanel>
+                <WrapPanel HorizontalAlignment="Right" Margin="0,20,0,0" IsVisible="{Binding !CanSendFromSaldo}">
+                    <Button Content="{l:T Cancel}" Command="{Binding CancelCommand}" IsCancel="True" Margin="0,0,8,0" AutomationProperties.Name="Cancel" />
+                    <Button Content="{l:T Open on GitHub}" Classes="Primary" Command="{Binding OpenOnGitHubCommand}" AutomationProperties.Name="Open on GitHub" />
+                </WrapPanel>
+            </StackPanel>
+
+            <!-- Sent, or kept for later. -->
+            <StackPanel IsVisible="{Binding IsSent}">
+                <TextBlock Text="{l:T Report a bug}" Classes="PageTitle" FontSize="21" Margin="0,0,0,10" />
+                <TextBlock Text="{Binding SentText}" TextWrapping="Wrap" AutomationProperties.HelpText="BugReportSent" />
+                <WrapPanel HorizontalAlignment="Right" Margin="0,20,0,0">
+                    <Button Content="{l:T See it on GitHub}" Command="{Binding OpenIssueCommand}" Margin="0,0,8,0"
+                            IsVisible="{Binding IssuePage, Converter={x:Static c:Is.NotNull}}" AutomationProperties.Name="See it on GitHub" />
+                    <Button Content="{l:T Close}" Classes="Primary" Command="{Binding CloseCommand}" IsDefault="True" AutomationProperties.Name="Close" />
+                </WrapPanel>
+            </StackPanel>
+        </Panel>
+    </Border>
+</UserControl>

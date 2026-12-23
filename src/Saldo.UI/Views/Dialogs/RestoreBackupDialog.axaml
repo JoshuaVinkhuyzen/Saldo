@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             x:Class="Saldo.UI.Views.Dialogs.RestoreBackupDialog"
+             x:DataType="vm:RestoreBackupViewModel"
+             MaxWidth="560">
+    <!-- Restore a backup; at startup also the recovery screen, saying what is wrong. -->
+    <Border Classes="Card" Padding="22">
+        <StackPanel>
+            <TextBlock Text="{Binding Title}" Classes="PageTitle" FontSize="21" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Problem}" Classes="ErrorText" Margin="0,10,0,0"
+                       IsVisible="{Binding Problem, Converter={x:Static c:Is.NotNull}}"
+                       AutomationProperties.HelpText="Problem" />
+            <TextBlock Text="{Binding Explanation}" Classes="Muted" TextWrapping="Wrap" Margin="0,10,0,0" />
+            <TextBlock Text="{Binding ErrorMessage}" Classes="ErrorText" Margin="0,12,0,0"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static c:Is.NotNull}}"
+                       AutomationProperties.HelpText="Restore error" />
+            <!-- From Settings with Google Drive connected (0.5.0): the cloud's backups join the list. -->
+            <TextBlock Text="{Binding BusyText}" Classes="Caption" Margin="0,12,0,0" TextWrapping="Wrap" AutomationProperties.HelpText="Restore busy"
+                       IsVisible="{Binding BusyText, Converter={x:Static c:Is.NotNull}}" />
+            <TextBlock Text="{Binding CloudNote}" Classes="Caption" Margin="0,12,0,0" TextWrapping="Wrap" AutomationProperties.HelpText="Cloud note"
+                       IsVisible="{Binding CloudNote, Converter={x:Static c:Is.NotNull}}" />
+
+            <ListBox ItemsSource="{Binding Backups}" SelectedItem="{Binding Selected}" Margin="0,14,0,0" MaxHeight="290"
+                     BorderThickness="1" BorderBrush="{DynamicResource Line}" Background="Transparent" Padding="4"
+                     IsVisible="{Binding HasBackups}" DoubleTapped="Backups_DoubleTapped"
+                     AutomationProperties.Name="Backups">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:BackupRow">
+                        <!-- The date never runs under the kind (A-L3): on a phone the kind and the size
+                             go under it; wider, the date wraps before it would. -->
+                        <Panel>
+                            <Grid Classes="WideOnly" ColumnDefinitions="*,Auto,70">
+                                <TextBlock Text="{Binding When}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding Detail}" Classes="Caption" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding Size}" Classes="Caption" VerticalAlignment="Center"
+                                           HorizontalAlignment="Right" />
+                            </Grid>
+                            <StackPanel Classes="NarrowOnly">
+                                <TextBlock Text="{Binding When}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Classes="Caption" Margin="0,2,0,0">
+                                    <Run Text="{Binding Detail}" /><Run Text=" · " /><Run Text="{Binding Size}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </Panel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <!-- An apostrophe in the text: the element form keeps it out of the markup's quoting. -->
+            <TextBlock Classes="Muted" TextWrapping="Wrap" Margin="0,14,0,0" IsVisible="{Binding !HasBackups}">
+                <TextBlock.Text>
+                    <l:T Key="There are no backups in Saldo's backups folder yet. A backup you keep somewhere else can be chosen below." />
+                </TextBlock.Text>
+            </TextBlock>
+
+            <!-- A cloud backup made with an earlier passphrase asks for that one. -->
+            <StackPanel IsVisible="{Binding NeedsPassphrase}" Margin="0,14,0,0">
+                <TextBlock Classes="Muted" TextWrapping="Wrap"
+                           Text="{l:T 'This backup was made with another passphrase. Type that one to restore it.'}" />
+                <TextBox Text="{Binding Passphrase}" PasswordChar="●" Classes="revealPasswordButton" Margin="0,8,0,0"
+                         AutomationProperties.Name="Passphrase for this backup" />
+            </StackPanel>
+
+            <DockPanel Margin="0,20,0,0" LastChildFill="False">
+                <Button DockPanel.Dock="Left" Content="{l:T Choose a file…}" Command="{Binding ChooseFileCommand}"
+                        ToolTip.Tip="{l:T Restore a backup you keep somewhere else}" />
+                <Button DockPanel.Dock="Left" Content="{l:T Start with empty data}" Command="{Binding StartEmptyCommand}" Margin="8,0,0,0"
+                        Classes="Quiet" IsVisible="{Binding IsRecovering}" />
+                <Button DockPanel.Dock="Right" Content="{l:T Restore}" Classes="Primary"
+                        Command="{Binding RestoreSelectedCommand}" IsDefault="True" AutomationProperties.Name="Restore backup" />
+                <Button DockPanel.Dock="Right" Content="{Binding CancelText}" Command="{Binding CancelCommand}" IsCancel="True"
+                        Margin="0,0,8,0" />
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

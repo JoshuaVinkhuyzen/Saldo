@@ -1,0 +1,34 @@
+<Project>
+
+  <!--
+    Saldo's OAuth client at Google, built into the head's assembly as metadata (0.5.0), where
+    Saldo.Core's GoogleClient.FromAssembly reads it. The values are never in the repository:
+    Joshua makes the Google Cloud project and its clients (docs/google-drive-setup.md) and names
+    them in src/GoogleOAuth.props (gitignored; GoogleOAuth.props.example shows its shape), or in
+    environment variables for a build machine:
+
+      SALDO_GOOGLE_CLIENT_ID       the "Desktop app" client's id (….apps.googleusercontent.com)
+      SALDO_GOOGLE_CLIENT_SECRET   its "secret", which for an installed app is not secret (Google
+                                   says so), but stays out of git until Joshua decides
+
+    Without them the build has no Google Drive, and Settings says so; the test folder
+    (SALDO_CLOUD_FOLDER) still works. Anyone building Saldo from source makes a project of their own.
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)GoogleOAuth.props" Condition="Exists('$(MSBuildThisFileDirectory)GoogleOAuth.props')" />
+
+  <PropertyGroup>
+    <SaldoGoogleClientId Condition="'$(SaldoGoogleClientId)' == ''">$(SALDO_GOOGLE_CLIENT_ID)</SaldoGoogleClientId>
+    <SaldoGoogleClientSecret Condition="'$(SaldoGoogleClientSecret)' == ''">$(SALDO_GOOGLE_CLIENT_SECRET)</SaldoGoogleClientSecret>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="Saldo.GoogleClientId" Value="$(SaldoGoogleClientId)" />
+    <AssemblyMetadata Include="Saldo.GoogleClientSecret" Value="$(SaldoGoogleClientSecret)" />
+  </ItemGroup>
+
+  <Target Name="SaldoSayGoogleClient" BeforeTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Message Importance="high" Condition="'$(SaldoGoogleClientId)' != ''" Text="Saldo: Google Drive is built in (client $(SaldoGoogleClientId))." />
+    <Message Importance="high" Condition="'$(SaldoGoogleClientId)' == ''" Text="Saldo: no Google OAuth client named, so this build has no Google Drive (docs/google-drive-setup.md)." />
+  </Target>
+
+</Project>

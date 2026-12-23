@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             x:Class="Saldo.UI.Views.Dialogs.SyncJoinDialog"
+             x:DataType="vm:SyncJoinViewModel">
+    <!-- The first sync of a device with data, into a cloud with data (0.6.0): asked over the page,
+         with what each side holds. No button answers Enter: the choice is made on purpose. -->
+    <Border Classes="Card" Padding="22" MaxWidth="540">
+        <StackPanel>
+            <TextBlock Text="{Binding Title}" Classes="PageTitle" FontSize="21" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,12,0,0" LineHeight="21"
+                       AutomationProperties.HelpText="SyncJoinMessage" />
+
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" Margin="0,14,0,0" IsVisible="{Binding HasSummary}">
+                <TextBlock Text="{l:T On this device}" FontWeight="SemiBold" Margin="0,0,12,4" />
+                <TextBlock Grid.Column="1" Text="{Binding HereText}" TextWrapping="Wrap" Margin="0,0,0,4"
+                           AutomationProperties.HelpText="SyncJoinHere" />
+                <TextBlock Grid.Row="1" Text="{l:T In the cloud}" FontWeight="SemiBold" Margin="0,0,12,0" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CloudText}" TextWrapping="Wrap"
+                           AutomationProperties.HelpText="SyncJoinCloud" />
+            </Grid>
+            <TextBlock Text="{Binding NewerText}" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"
+                       Margin="0,10,0,0" IsVisible="{Binding HasNewer}" AutomationProperties.HelpText="SyncJoinNewer" />
+
+            <TextBlock Text="{Binding MergeExplanation}" Classes="Caption" TextWrapping="Wrap" Margin="0,14,0,0" />
+            <TextBlock Text="{Binding ReplaceExplanation}" Classes="Caption" TextWrapping="Wrap" Margin="0,6,0,0" />
+
+            <WrapPanel HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Content="{l:T Decide later}" Command="{Binding LaterCommand}" IsCancel="True" Margin="0,0,8,8"
+                        AutomationProperties.Name="Decide later" />
+                <Button Command="{Binding ReplaceCommand}" Margin="0,0,8,8" AutomationProperties.Name="Use the cloud's data">
+                    <Button.Content>
+                        <l:T Key="Use the cloud's data" />
+                    </Button.Content>
+                </Button>
+                <Button Content="{l:T Merge both}" Classes="Primary" Command="{Binding MergeCommand}" Margin="0,0,0,8"
+                        AutomationProperties.Name="Merge both" />
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

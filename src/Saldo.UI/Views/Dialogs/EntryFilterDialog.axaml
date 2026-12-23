@@ -1,0 +1,127 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             xmlns:c="using:Saldo.UI.Converters"
+             xmlns:views="using:Saldo.UI.Views"
+             xmlns:controls="using:Saldo.UI.Controls"
+             x:Class="Saldo.UI.Views.Dialogs.EntryFilterDialog"
+             x:DataType="vm:EntryFilterViewModel"
+             Width="560">
+    <UserControl.Styles>
+        <!-- The amount range: both boxes beside each other on a 360 wide phone too. -->
+        <Style Selector="TextBox.AmountBox">
+            <Setter Property="Width" Value="120" />
+        </Style>
+        <Style Selector="views|ShellView.Narrow TextBox.AmountBox">
+            <Setter Property="Width" Value="100" />
+        </Style>
+        <Style Selector="TextBlock.Section">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+            <Setter Property="Margin" Value="2,18,0,6" />
+            <!-- A phone's dialog is narrower than the line (A-L5): it wraps rather than being cut. -->
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="Card" Padding="22">
+        <DockPanel>
+            <Panel DockPanel.Dock="Bottom" Margin="0,22,0,0">
+                <Button Content="{l:T Clear all}" Classes="Quiet" HorizontalAlignment="Left" Command="{Binding ClearAllCommand}" />
+                <WrapPanel HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="8" ItemsAlignment="End">
+                    <Button Content="{l:T Cancel}" Command="{Binding CancelCommand}" IsCancel="True" AutomationProperties.Name="Cancel" />
+                    <Button Content="{l:T Apply}" Classes="Primary" Command="{Binding ApplyCommand}" IsDefault="True" AutomationProperties.Name="Apply" />
+                </WrapPanel>
+            </Panel>
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="{l:T Filter entries}" Classes="PageTitle" FontSize="21" />
+                <TextBlock Text="{l:T The dates come from the period you are looking at.}" Classes="Caption" Margin="0,4,0,0" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ErrorMessage}" Classes="ErrorText" Margin="0,12,0,0" IsVisible="{Binding ErrorMessage, Converter={x:Static c:Is.NotNull}}" />
+
+                <!-- What Analytics' search carries into the Ledger, and can be typed here too. -->
+                <TextBlock Text="{l:T Words}" Classes="Section" />
+                <TextBox Text="{Binding Words}" PlaceholderText="{l:T 'In the description, category or subcategory'}"
+                         AutomationProperties.Name="Words" />
+
+                <TextBlock Text="{l:T Type}" Classes="Section" />
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Classes="Pill" GroupName="Type" Content="{l:T Any}" AutomationProperties.Name="Any type"
+                                 IsChecked="{Binding TypeChoice, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Any}" />
+                    <RadioButton Classes="Pill" GroupName="Type" Content="{l:T Income}" AutomationProperties.Name="Income"
+                                 IsChecked="{Binding TypeChoice, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Income}" />
+                    <RadioButton Classes="Pill" GroupName="Type" Content="{l:T Expense}" AutomationProperties.Name="Expense"
+                                 IsChecked="{Binding TypeChoice, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Expense}" />
+                </StackPanel>
+
+                <TextBlock Text="{l:T Amount}" Classes="Section" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{l:T From}" Classes="Caption" VerticalAlignment="Center" Margin="2,0,8,0" />
+                    <TextBox Classes="AmountBox" Text="{Binding MinAmountText}" PlaceholderText="{Binding AmountHint}" Classes.Invalid="{Binding MinAmountInvalid}"
+                             AutomationProperties.Name="Amount from" TextInputOptions.ContentType="Number" />
+                    <TextBlock Text="{l:T to}" Classes="Caption" VerticalAlignment="Center" Margin="10,0,8,0" />
+                    <TextBox Classes="AmountBox" Text="{Binding MaxAmountText}" PlaceholderText="{Binding AmountHint}" Classes.Invalid="{Binding MaxAmountInvalid}"
+                             AutomationProperties.Name="Amount to" TextInputOptions.ContentType="Number" />
+                </StackPanel>
+
+                <TextBlock Text="{l:T One-off expenses}" Classes="Section" />
+                <WrapPanel>
+                    <RadioButton Classes="Pill" GroupName="OneOff" Content="{l:T Any}" AutomationProperties.Name="Any one-off"
+                                 IsChecked="{Binding OneOffChoice, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Any}" />
+                    <RadioButton Classes="Pill" GroupName="OneOff" Content="{l:T Only one-offs}" AutomationProperties.Name="Only one-offs"
+                                 IsChecked="{Binding OneOffChoice, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Only}" />
+                    <RadioButton Classes="Pill" GroupName="OneOff" Content="{l:T Without one-offs}" AutomationProperties.Name="Without one-offs"
+                                 IsChecked="{Binding OneOffChoice, Converter={x:Static c:EnumIsConverter.Instance}, ConverterParameter=Hide}" />
+                </WrapPanel>
+
+                <TextBlock Classes="Section" Text="{l:T 'Categories · tick a category for all of it, or only some of its subcategories'}" />
+                <!-- With twenty categories the one you want is quicker typed than found. -->
+                <TextBox x:Name="CategorySearch" Text="{Binding SearchText}" Margin="0,0,0,8" controls:KeyboardRoom.Below="160" PlaceholderText="{l:T Search categories}" AutomationProperties.Name="Search categories" />
+            </StackPanel>
+
+            <!-- Categories and, under each, its subcategories. A ticked category covers all of its
+                 subcategories, so theirs are disabled meanwhile. -->
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="{StaticResource ControlRadius}">
+                <ScrollViewer x:Name="CategoryList" MaxHeight="300" Padding="12,8">
+                    <StackPanel>
+                        <TextBlock Text="{l:T No category or subcategory has that in its name.}" Classes="Caption" Margin="0,6" IsVisible="{Binding NothingFound}" />
+                        <ItemsControl ItemsSource="{Binding Categories}" AutomationProperties.Name="Categories">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FilterCategoryOption">
+                                    <StackPanel Margin="0,3" IsVisible="{Binding IsVisible}">
+                                        <CheckBox IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Name}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center"
+                                                         Fill="{Binding Color, Converter={x:Static c:ColorBrushConverter.Instance}}" />
+                                                <TextBlock Text="{Binding Name}" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <ItemsControl ItemsSource="{Binding Subcategories}" Margin="24,2,0,0" IsVisible="{Binding HasSubcategories}"
+                                                      IsEnabled="{Binding !IsSelected}" Classes.Covered="{Binding IsSelected}">
+                                            <ItemsControl.Styles>
+                                                <Style Selector="ItemsControl.Covered">
+                                                    <Setter Property="Opacity" Value="0.45" />
+                                                </Style>
+                                            </ItemsControl.Styles>
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:FilterSubcategoryOption">
+                                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected}" FontSize="12" Margin="0,2,14,2"
+                                                              IsVisible="{Binding IsVisible}" AutomationProperties.Name="{Binding Name}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </DockPanel>
+    </Border>
+</UserControl>

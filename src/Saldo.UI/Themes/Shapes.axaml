@@ -1,0 +1,19 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- What does not change with the theme: fonts, corners, and sizes. Colours are in
+         Colors.Light|Dark|Midnight.axaml, never here. -->
+
+    <!-- Open Sans, shipped with the app, so Saldo looks the same on Windows and Android (Joshua,
+         2026-11-21). Static Regular, SemiBold and Bold; its licence is Assets/Fonts/OpenSans-OFL.txt. -->
+    <FontFamily x:Key="UiFont">avares://Saldo.UI/Assets/Fonts#Open Sans</FontFamily>
+    <FontFamily x:Key="DisplayFont">avares://Saldo.UI/Assets/Fonts#Open Sans</FontFamily>
+
+    <CornerRadius x:Key="CardRadius">16</CornerRadius>
+    <CornerRadius x:Key="ControlRadius">10</CornerRadius>
+    <!-- Buttons and pills: rounded rectangles, not capsules. -->
+    <CornerRadius x:Key="PillRadius">8</CornerRadius>
+
+    <sys:Double x:Key="NameFontSize">14</sys:Double>
+</ResourceDictionary>

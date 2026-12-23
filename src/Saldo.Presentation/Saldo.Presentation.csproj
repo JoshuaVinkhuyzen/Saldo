@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What every screen shows and does, without a line of UI framework in it: the view models,
+       the messages between them, the translations, and what a view model may ask of the platform
+       (dialogs, themes, files). Saldo.UI (Avalonia) draws it on Windows and Android, and the tests
+       drive it with no window at all. It must never reference a UI framework. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Saldo.Core\Saldo.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Translations: English text -> translated text, one file per language (Localization/Loc.cs).
+         WithCulture="false": otherwise MSBuild reads the ".nl." in the name as a culture and moves
+         the file into a satellite assembly, where Loc does not look. -->
+    <EmbeddedResource Include="Localization\Strings.*.json" LogicalName="Saldo.Presentation.Localization.%(Filename)%(Extension)" WithCulture="false" />
+    <!-- The licences shown in Settings, Help: they must travel with every copy of the app (LicencesViewModel). -->
+    <EmbeddedResource Include="..\..\LICENSE;..\..\NOTICE.md;..\..\THIRD-PARTY-NOTICES.txt" LogicalName="Saldo.Presentation.Licences.%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+
+</Project>

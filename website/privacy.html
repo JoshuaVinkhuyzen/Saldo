@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saldo privacy policy</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><img src="icon.png" alt=""><a href="./">Saldo</a></header>
+<main>
+<h1>Saldo privacy policy</h1>
+<p class="soft">Last changed on 23 December 2026. This policy is about the app Saldo for Windows and Android, made by Joshua van Saarloos Vinkhuyzen.</p>
+<p>Your ledger stays on your device. I run no server that keeps it, and I can't see it. Saldo has no account, no advertisements and no tracking. The rest of this page lists each time Saldo uses the internet.</p>
+
+<h2>What you enter</h2>
+<p>Entries, categories, investments, debts and settings are kept in a database on your device, with backup copies beside it. Other apps on a phone can't read them. From version 1.0.0, Saldo keeps its data out of your phone's automatic backup to Google, because that backup wouldn't use your Saldo passphrase. Versions before 1.0.0 didn't, so if that backup is on, a copy those versions left may still be in your Google account. You can delete it in your phone's or Google's backup settings. Moving straight from an old phone to a new one can still take your ledger along.</p>
+
+<h2>Google Drive, if you turn it on</h2>
+<p>You can sign in with Google to back up your ledger or to sync it between your devices.</p>
+<ul>
+<li><b>What Saldo can reach:</b> only the files Saldo itself made in your Google Drive (the <code>drive.file</code> permission), and the email address of the account, which it shows you in Settings.</li>
+<li><b>What it stores there:</b> backups and sync files, in a folder called “Saldo”. They are encrypted on your device first, with a key made from a passphrase only you know. Neither Google nor I can read them.</li>
+<li><b>What it stores on your device:</b> the key and, on Windows, the sign-in, both locked to your device; and the account's email address.</li>
+<li><b>What I receive:</b> nothing. The files go straight from your device to your own Drive. Saldo shares Google user data with nobody and uses it for nothing else.</li>
+<li><b>Deleting it:</b> delete the “Saldo” folder in your Drive whenever you like. Signing out in Settings removes the sign-in from the device, and you can withdraw Saldo's access in your <a href="https://myaccount.google.com/permissions">Google account</a>.</li>
+</ul>
+<p>Saldo's use of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
+
+<h2>Your own server, if you connect one</h2>
+<p>Instead of Google Drive you can use a server of your own, such as Nextcloud or a NAS. Saldo then keeps the same encrypted backups and sync files in a folder called “Saldo” on that server, and uses nothing else on it. The server's address, your user name and your password stay on your device, locked to it, and go only to that server. I receive nothing. Disconnecting in Settings removes them from the device; the files on the server stay until you delete them there.</p>
+
+<h2>Bug reports, if you send one</h2>
+<p>A report holds what you type, Saldo's version, your system's version and the app's language. If you leave the box ticked, it also holds the last lines of Saldo's log, which has no amounts or names from your ledger. The report passes through a small relay I run at Cloudflare, which keeps no copy, and becomes an issue on <a href="https://github.com/JoshuaVinkhuyzen/Saldo/issues">GitHub that anyone can read</a>. So leave out anything private. The relay uses your IP address for a moment to stop floods of reports. It doesn't pass the address on to GitHub.</p>
+<p>A report stays on GitHub until it is deleted. Ask me, and I'll delete yours.</p>
+
+<h2>Asking for OneDrive, if you do</h2>
+<p>Saldo can't use OneDrive yet. If you press “Ask for OneDrive”, it sends one vote to the same relay, so I can see how many people want it. The relay keeps a random number that Saldo made for this vote, and the day. The number is there only so that a vote isn't counted twice, and it isn't linked to you, your ledger or anything else. As with a report, the relay uses your IP address for a moment to stop floods, and doesn't keep it.</p>
+
+<h2>Checking for a new version</h2>
+<p>Saldo asks GitHub at start for the newest version. On Windows, if you used the installer, it also downloads that version from GitHub and installs it. It sends at most its own version number and nothing about you. You can turn this off in Settings → Help.</p>
+
+<h2>Exchange rates</h2>
+<p>When you use an amount in another currency, or change your main currency, Saldo downloads the European Central Bank's public table of rates, keeps it on your device and looks the rate up there. Everyone gets the same table: the request holds no currency, date or amount, and nothing about you.</p>
+
+<h2>What others see</h2>
+<p>Any internet request shows the other side your IP address. For the connections above that is the <a href="https://www.ecb.europa.eu/services/data-protection/html/index.en.html">European Central Bank</a>, <a href="https://policies.google.com/privacy">Google</a>, <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> or <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, each under its own privacy policy. All of those go over an encrypted connection (https). A server of your own sees your IP address too. If it has no https, Saldo connects to it only on your own network.</p>
+
+<h2>Keeping and deleting</h2>
+<p>Your ledger stays on your device until you delete it. Uninstalling Saldo on Android removes everything it kept on the phone. On Windows, uninstalling leaves your ledger, so to remove that too, delete the folder <code>%LOCALAPPDATA%\Saldo</code>. Files in your Google Drive or on your own server stay until you delete them there.</p>
+
+<h2>Children</h2>
+<p>Saldo is not aimed at children, and it doesn't knowingly gather anything about them.</p>
+
+<h2>Changes and questions</h2>
+<p>If Saldo starts using the internet for something new, this page will say so before that version is released. Questions, or a report you want deleted: <a href="mailto:saldo@joshuascomputerhulp.nl">saldo@joshuascomputerhulp.nl</a>.</p>
+</main>
+<footer>Made by Joshua van Saarloos Vinkhuyzen, built with Claude Code. <a href="./">Home</a></footer>
+</body>
+</html>

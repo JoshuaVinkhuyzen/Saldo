@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Saldo.Presentation.ViewModels"
+             xmlns:l="using:Saldo.UI.Localization"
+             x:Class="Saldo.UI.Views.Dialogs.CurrencyChangeDialog"
+             x:DataType="vm:CurrencyChangeViewModel">
+    <!-- Another main currency, with amounts there already. No button answers Enter: the choice is made on purpose. -->
+    <Border Classes="Card" Padding="22" MaxWidth="520">
+        <StackPanel>
+            <TextBlock Text="{Binding Title}" Classes="PageTitle" FontSize="21" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ConvertExplanation}" TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.HelpText="ConvertExplanation" />
+            <TextBlock Text="{Binding RelabelExplanation}" TextWrapping="Wrap" Margin="0,10,0,0" AutomationProperties.HelpText="RelabelExplanation" />
+            <TextBlock Text="{Binding SyncNote}" Classes="Caption" TextWrapping="Wrap" Margin="0,12,0,0" />
+            <WrapPanel ItemsAlignment="End" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Content="{l:T Cancel}" Command="{Binding CancelCommand}" IsCancel="True" Margin="0,0,8,8" AutomationProperties.Name="Cancel" />
+                <Button Content="{l:T Only change the symbol}" Command="{Binding RelabelCommand}" Margin="0,0,8,8" AutomationProperties.Name="Only change the symbol" />
+                <Button Content="{l:T Convert}" Classes="Primary" Command="{Binding ConvertCommand}" Margin="0,0,0,8" AutomationProperties.Name="Convert" />
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

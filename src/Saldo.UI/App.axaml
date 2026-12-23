@@ -1,0 +1,40 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:Saldo.UI.Themes"
+             x:Class="Saldo.UI.App"
+             Name="Saldo"
+             RequestedThemeVariant="Light">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- The three looks, one colour file each with the same keys. Which one applies follows
+                 RequestedThemeVariant (Services/ThemeService); Midnight is a variant of Dark, so
+                 the Fluent controls' own colours are their dark ones there. -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceInclude x:Key="Light" Source="avares://Saldo.UI/Themes/Colors.Light.axaml" />
+                <ResourceInclude x:Key="Dark" Source="avares://Saldo.UI/Themes/Colors.Dark.axaml" />
+                <ResourceInclude x:Key="{x:Static themes:SaldoThemes.Midnight}" Source="avares://Saldo.UI/Themes/Colors.Midnight.axaml" />
+            </ResourceDictionary.ThemeDictionaries>
+
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Saldo.UI/Themes/Shapes.axaml" />
+                <!-- A flag's colours are its own in every theme (tools/flags.py writes this file). -->
+                <ResourceInclude Source="avares://Saldo.UI/Themes/Flags.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <!-- After the resources: the styles refer to the fonts and corners above. -->
+    <Application.Styles>
+        <!-- Fluent's own controls (sliders, switches, focus rings) in Saldo's accent: the same
+             values as Accent in Colors.Light and Colors.Dark (Midnight is a variant of Dark). -->
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Light" Accent="#1F6A5C" />
+                <ColorPaletteResources x:Key="Dark" Accent="#4DB39C" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+        <StyleInclude Source="avares://Saldo.UI/Themes/Saldo.axaml" />
+    </Application.Styles>
+</Application>

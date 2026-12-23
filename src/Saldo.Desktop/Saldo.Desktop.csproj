@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Windows head of the Avalonia UI (Saldo.UI): the window, the one-copy-per-data-folder
+       lock, and the Windows ways of opening a folder or starting again. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Shown in Windows' file properties; raise it for every build handed out for testing. -->
+    <Version>1.0.0</Version>
+    <Product>Saldo</Product>
+    <Copyright>Copyright (C) 2026 Joshua van Saarloos Vinkhuyzen. GNU General Public License 3.0.</Copyright>
+    <AssemblyTitle>Saldo</AssemblyTitle>
+    <AssemblyName>Saldo</AssemblyName>
+    <!-- Saldo's icon on the exe (tools/icon.py draws it); the window takes it from Saldo.UI. -->
+    <ApplicationIcon>..\Saldo.UI\Assets\Saldo.ico</ApplicationIcon>
+    <!-- DpapiProtector calls crypt32 through pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!-- Saldo's Google OAuth client, built in (docs/google-drive-setup.md). -->
+  <Import Project="..\GoogleOAuth.targets" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\Saldo.UI\Saldo.UI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+    <!-- The installer and the updates (SelfUpdate). Keep it the same version as vpk in dotnet-tools.json. -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <!-- The graphics libraries' native debug symbols (100 MB) are no use to anyone running Saldo. -->
+  <Target Name="LeaveOutNativeSymbols" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+
+</Project>
