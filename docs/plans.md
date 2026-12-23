@@ -536,7 +536,8 @@ Without signing, SmartScreen warns on first start ("More info" → "Run anyway")
   distribution" account for hobbyists covers up to 20 devices; a full account needs ID and the
   one-off fee. Sources disagreed on the details (2026-11-22): check Google's own pages then.
 
-**Signing the Windows installer** (looked into 2026-12-23; nothing chosen yet):
+**Signing the Windows installer** (looked into 2026-12-23). **Left for now** (Joshua, 2026-12-23): the
+warning stays, and SignPath Foundation is tried once Saldo has more users. What was found:
 
 - **Signing alone doesn't remove the SmartScreen warning at once.** Windows then names the publisher,
   but [still warns](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
