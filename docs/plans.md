@@ -493,7 +493,7 @@ A public repo also settles the bug-report route below.
 - **Google Play**: a one-off registration fee.
 - **Apple**: a yearly fee, hence no iPhone.
 - **Code signing for a Windows exe outside the Store**: also costs money (a certificate, or a
-  monthly signing service). The Store signs for free.
+  monthly signing service), unless SignPath Foundation accepts Saldo. The Store signs for free.
 
 Without signing, SmartScreen warns on first start ("More info" → "Run anyway").
 
@@ -527,17 +527,48 @@ Without signing, SmartScreen warns on first start ("More info" → "Run anyway")
   GitHub allows 60 an hour per address). How to publish a release: `tools/README.md`.
 - **Saldo doesn't install updates itself** in 0.5.0. **Since 2026-12-22 it does on Windows**: an
   installer with a Start menu entry, updating itself from the same releases (Joshua; Velopack;
-  CLAUDE.md → Packaging). Still open: the SmartScreen warning on the unsigned installer. Microsoft's
-  own signing service takes individuals only in the US and Canada, a certificate costs about $150 to
-  $300 a year and still warns at first; the Microsoft Store signs for free, but its packages give
-  an app a private `%LOCALAPPDATA%`, so moving there needs a plan for the ledger; SignPath
-  Foundation signs open-source projects for free, once the code is public.
+  CLAUDE.md → Packaging). Still open: the SmartScreen warning on the unsigned installer
+  ("Signing the Windows installer", below).
 - **To watch before 1.0.0: Android developer verification.** Google is to require apps on
   certified Android devices to come from registered developers, even when installed from a file:
   in Brazil, Indonesia, Singapore and Thailand from 30 September 2026 (for apps from
   participating stores, by Google's wording), everywhere from 2027. A free "limited
   distribution" account for hobbyists covers up to 20 devices; a full account needs ID and the
   one-off fee. Sources disagreed on the details (2026-11-22): check Google's own pages then.
+
+**Signing the Windows installer** (looked into 2026-12-23; nothing chosen yet):
+
+- **Signing alone doesn't remove the SmartScreen warning at once.** Windows then names the publisher,
+  but [still warns](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
+  until the certificate or the file has built up a reputation: by Microsoft's words several weeks and
+  hundreds of installs. The dearer EV certificates no longer skip this.
+- **The Microsoft Store is the one free way with
+  [no warning](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options)**,
+  as an MSIX package, which the Store signs. (An exe or MSI in the Store must be signed by its maker.)
+  An individual's account is free and asks for an ID and a selfie.
+  - The ledger can stay in `%LOCALAPPDATA%\Saldo`: a package can
+    [turn off its private AppData](https://learn.microsoft.com/en-us/windows/msix/desktop/flexible-virtualization)
+    (`unvirtualizedResources`, Windows 10 1903 or later). Not tried, and not known whether the Store
+    accepts it for Saldo.
+  - A Store copy must be updated by the Store, not by Velopack. The GitHub installer would stay
+    beside it, with its warning.
+- **[SignPath Foundation](https://signpath.org/terms)** signs open source for free, with its own name as
+  the publisher. It asks for "a certain verifiable reputation", and has turned down
+  [another project](https://github.com/AdamSellin/EasyTab/pull/64) as "too new and not visible enough
+  yet", welcoming a later try. Saldo is too new for a good chance; apply once it has users to show.
+  What it would take then:
+  - **the release built on GitHub Actions**, on GitHub's own machines, not on Joshua's PC. The Google
+    client goes in as repository secrets (`SALDO_GOOGLE_CLIENT_ID`, `SALDO_GOOGLE_CLIENT_SECRET`),
+    which `GoogleOAuth.targets` already reads
+  - Joshua approving each signing, and two-step sign-in on GitHub and SignPath
+  - a "Code signing policy" on the website and the download page, with who does what. **Not before
+    being accepted**: it says SignPath signs Saldo
+  - **to ask them**: every part must be open source, system libraries aside, and .NET's Windows
+    runtime and Adobe's DNG SDK (inside Skia) have licences of their own (NOTICE.md)
+  - signing both the program's files and, after packing, `Saldo-Setup.exe`, with the update package
+    made from the signed files
+- **Paid**: about $150 to $300 a year for a certificate, and it still warns at first. Microsoft's own
+  signing service takes individuals only in the US and Canada.
 
 **Bug reports — direction chosen.** A "Report a bug" button opens a **prefilled GitHub issue**
 (app version, Windows build, steps; nothing is sent until the user submits it). **Built for
