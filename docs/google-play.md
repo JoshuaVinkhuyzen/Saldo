@@ -76,8 +76,8 @@ an install over the GitHub APK.
    needs a few minutes:
 
    ```powershell
-   Remove-Item -Recurse -Force D:\Programing\Saldo\src\Saldo.Android\bin\Release, D:\Programing\Saldo\src\Saldo.Android\obj\Release -ErrorAction SilentlyContinue
-   $env:SALDO_KEYSTORE = "$env:USERPROFILE\Documents\Saldo keys\saldo-release.keystore"; $env:SALDO_KEY_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR((Read-Host "Keystore password" -AsSecureString))); dotnet build D:\Programing\Saldo\src\Saldo.Android -c Release -nodeReuse:false "-p:AndroidPackageFormat=aab" "-p:AndroidSdkDirectory=C:\Users\Joshua\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Local\Android\Sdk"; Remove-Item Env:SALDO_KEY_PASSWORD
+   Remove-Item -Recurse -Force D:\Programing\Projects\Saldo\src\Saldo.Android\bin\Release, D:\Programing\Projects\Saldo\src\Saldo.Android\obj\Release -ErrorAction SilentlyContinue
+   $env:SALDO_KEYSTORE = "$env:USERPROFILE\Documents\Saldo keys\saldo-release.keystore"; $env:SALDO_KEY_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR((Read-Host "Keystore password" -AsSecureString))); dotnet build D:\Programing\Projects\Saldo\src\Saldo.Android -c Release -nodeReuse:false "-p:AndroidPackageFormat=aab" "-p:AndroidSdkDirectory=C:\Users\Joshua\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Local\Android\Sdk"; Remove-Item Env:SALDO_KEY_PASSWORD
    ```
 
    It makes `src\Saldo.Android\bin\Release\net10.0-android\app.saldo-Signed.aab`. The build must say

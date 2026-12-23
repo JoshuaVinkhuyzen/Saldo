@@ -12,6 +12,9 @@ everything comes through value for value. **No branch merges while that test fai
 | `saldo-0.4.0.db` | 0.4.0 | `e1b5a0a` | `StartingBalance` | 2026-11-21 |
 | `saldo-0.5.0.db` | 0.5.0 | `4793e0a` | `BalanceChecks` | 2026-11-26 |
 | `saldo-0.6.0.db` | 0.6.0 | `b7d49b6` | `BalanceChecks` | 2026-12-06 |
+| `saldo-1.0.0.db` | 1.0.0 | `52ee043` | `SavingsPlaces` | 2026-12-23 |
+
+The commits up to 0.6.0 are in the private development history, not in this repository.
 
 0.1.0's commit was checked against `dist/Saldo-0.1.0-win-x64.zip`: the exe's file version is
 0.1.0.0, built at 10:42 on 2026-11-11, a minute before `1307897` (10:43) was committed. Its
@@ -75,6 +78,19 @@ csproj files still said 0.4.0; its "today" is 2026-11-26):
 **0.6.0's** holds the same as 0.5.0's: 0.6.0 added no table and no kind of row. It is there because
 0.6.0's own code wrote it (sync and export changed: the theme stays on each device).
 
+**1.0.0's own** (made from `52ee043`, the tag `v1.0.0`), beside all of 0.5.0's:
+
+- **Amounts given in another currency** (migration `OriginalCurrency`): an entry of 46.00 paid as
+  40 GBP (2026-09-20), Broker B valued at 2 610 from 2 400 EUR (2026-09-30), and a balance check of
+  18 400 from 17 250 EUR (2026-08-31). The starting balance has the columns too, but 1.0.0 only fills
+  them when the main currency is changed, so its row leaves them empty.
+- **Savings places** (migration `SavingsPlaces`): a balance check of 17 796 on 2026-10-31, made of
+  Bank (17 500), Travel pocket (46, given as 40 GBP) and Cash (250).
+- **A vote for OneDrive** that was counted (two settings).
+
+They were written before its syncs, so its sync state holds them too. `GoldenDatabase100Tests`
+checks that all of it is there after the update.
+
 ## How they were made
 
 With [`tools/golden/make-golden.ps1`](../../../tools/golden/make-golden.ps1), which builds
@@ -88,6 +104,7 @@ With [`tools/golden/make-golden.ps1`](../../../tools/golden/make-golden.ps1), wh
 .\tools\golden\make-golden.ps1 -Version 0.4.0 -Commit e1b5a0a -Symbol V040
 .\tools\golden\make-golden.ps1 -Version 0.5.0 -Commit 4793e0a -Symbol V050
 .\tools\golden\make-golden.ps1 -Version 0.6.0 -Commit b7d49b6 -Symbol "V050;V060"
+.\tools\golden\make-golden.ps1 -Version 1.0.0 -Commit 52ee043 -Symbol "V050;V060;V100"
 ```
 
 For each, the script:
@@ -111,12 +128,12 @@ text, and the stamps from the fixed clock are the same each run; the `Uid`s are 
 
 ## Adding the next release's fixture
 
-**0.5.0's and 0.6.0's fixtures are made** (above). So is every later release's, at its release:
+**Every release up to 1.0.0 has its fixture** (above). Each later one gets its own at its release:
 
-1. Add a symbol for it in `MakeGolden.cs` (`V100`), with its release date as "today", and
-   write whatever the version brought (a new kind of row, a new setting) under `#if V100`, so
+1. Add a symbol for it in `MakeGolden.cs` (`V110`), with its release date as "today", and
+   write whatever the version brought (a new kind of row, a new setting) under `#if V110`, so
    every row it can hold is in its fixture. Every new migration needs a row that exercises it.
-2. Run `make-golden.ps1 -Version 1.0.0 -Commit <release commit> -Symbol "V050;V060;V100"`.
+2. Run `make-golden.ps1 -Version 1.1.0 -Commit <release commit> -Symbol "V050;V060;V100;V110"`.
 3. Add the version to `GoldenDatabaseTests.Versions` and its figures to `GoldenFigures`
    (take them from the services, then check them by hand).
 4. Update the table above, and say in the patch notes' "What happens to your data".

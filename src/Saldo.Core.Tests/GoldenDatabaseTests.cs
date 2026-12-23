@@ -20,7 +20,7 @@ public sealed class GoldenDatabaseTests : IDisposable
     /// <summary>The figures are taken as of this date, a fixed one, after every fixture's last entry but one dated ahead.</summary>
     public static readonly DateOnly AsOf = new(2026, 11, 21);
 
-    public static TheoryData<string> Versions => new() { "0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0" };
+    public static TheoryData<string> Versions => new() { "0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "1.0.0" };
 
     /// <summary>The tables whose rows carry a permanent identity (ISyncable).</summary>
     private static readonly string[] SyncableTables = ["Categories", "Subcategories", "Entries", "PortfolioValuations", "StartingBalances", "BalanceChecks"];
