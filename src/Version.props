@@ -1,0 +1,9 @@
+<Project>
+
+  <!-- Saldo's version, for Windows and Android alike: the one place it is written. Every merge that
+       changes the app raises it, with a line in CHANGELOG.md (CLAUDE.md, Versions). -->
+  <PropertyGroup>
+    <SaldoVersion>1.0.0</SaldoVersion>
+  </PropertyGroup>
+
+</Project>

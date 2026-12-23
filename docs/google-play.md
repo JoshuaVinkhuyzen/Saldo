@@ -60,7 +60,7 @@ an install over the GitHub APK.
 
 4. *Done on 2026-12-23:* the website and privacy policy are online, and Google sign-in is **In production**
    (docs/google-drive-setup.md, step 7).
-5. A session raises the version and runs the release gate (CLAUDE.md, tools/README.md).
+5. A session runs the release gate (CLAUDE.md, tools/README.md).
 
 ### C. The app in Play Console
 
@@ -100,7 +100,7 @@ an install over the GitHub APK.
     usually takes up to seven days.
 14. Send the **Production** release for review.
 
-`ApplicationVersion` must go up with every upload. From 2027 Android asks for a registered
+`ApplicationVersion` must go up with every upload; it follows from the version (`src/Version.props`). From 2027 Android asks for a registered
 developer for APKs outside Play too; the
 [Play account covers that](https://developer.android.com/developer-verification/guides).
 

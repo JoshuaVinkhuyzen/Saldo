@@ -149,6 +149,12 @@ XAML, then run it from the repository root:
 python tools/flags.py
 ```
 
+## version.py
+
+Checks that a change to the app raised its version by one step and says so in `CHANGELOG.md`
+(CLAUDE.md → Versions). Commit first, then run `python tools/version.py`; GitHub Actions runs it on
+every pull request.
+
 ## notices.py
 
 Writes `THIRD-PARTY-NOTICES.txt`, the licences of the font and every library inside Saldo (shown in
@@ -181,6 +187,10 @@ Saldo's check for updates reads the **latest release of the public repository**
 (`UpdateSource.Repository`, `JoshuaVinkhuyzen/Saldo`; called Saldo-releases until 1.0.0, and GitHub
 sends older versions on). Nothing else announces a version, so a version **reaches people only through this**.
 
+0. **Joshua asks for it.** Raising the version with each merge publishes nothing. Main's version
+   (`src/Version.props`) is the one released; numbers between two releases are simply skipped, which
+   the update check and the golden databases don't mind. **Write `docs/patch-notes-<version>.md`** from
+   every section of `CHANGELOG.md` since the last release.
 1. **Build** both downloads, on Joshua's PC (the Google client and the release key are only there):
    - **Windows**: `pwsh tools/installer/pack-windows.ps1` (Windows PowerShell works too). It makes
      `dist/windows/release`: `Saldo-Setup.exe`, the full package (`…-full.nupkg`), usually a small

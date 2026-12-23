@@ -2,7 +2,7 @@
 .SYNOPSIS
   Builds Saldo's Windows installer and update package (Velopack) into dist/windows/release.
 
-  pwsh tools/installer/pack-windows.ps1                 the version in Saldo.Desktop.csproj
+  pwsh tools/installer/pack-windows.ps1                 the version in src/Version.props
   pwsh tools/installer/pack-windows.ps1 -NoGoogleDrive  a test build, without the OAuth client
 
   Everything in that folder goes onto the GitHub release, beside the APK. The previous release's
@@ -30,7 +30,7 @@ function Invoke-Checked([string]$What, [scriptblock]$Command) {
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $project = Join-Path $root 'src/Saldo.Desktop/Saldo.Desktop.csproj'
-if (-not $Version) { $Version = ([xml](Get-Content $project -Raw)).SelectSingleNode('//Version').InnerText }
+if (-not $Version) { $Version = ([xml](Get-Content (Join-Path $root 'src/Version.props') -Raw)).SelectSingleNode('//SaldoVersion').InnerText }
 if (-not $Output) { $Output = Join-Path $root 'dist/windows/release' }
 $app = Join-Path $root 'dist/windows/app'
 
